@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
  * Opens the Caravan Guide like Create's Ponder: hold the guide key (W) while hovering the milestone (or a loading
- * dock, a trading post or a relay charter: their own scene) in an inventory. Also {@code /caravanguide [scene]}.
+ * dock, a trading post, a relay charter or a plot stake: their own scene) in an inventory. Also {@code /caravanguide [scene]}.
  */
 @EventBusSubscriber(modid = ChronicleCaravans.MODID, value = Dist.CLIENT)
 public final class GuideKeys {
@@ -69,6 +69,9 @@ public final class GuideKeys {
         } else if (stack.is(ChronicleCaravans.CHARTER.get())) {
             scene = 12;
             key = "item.chroniclecaravans.relay_charter.tooltip";
+        } else if (stack.is(ChronicleCaravans.PLOT_STAKE.get())) {
+            scene = 12;
+            key = "item.chroniclecaravans.plot_stake.tooltip";
         } else {
             return;
         }

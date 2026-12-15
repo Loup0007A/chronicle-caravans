@@ -84,6 +84,8 @@ public class CaravanMaster extends WanderingTrader {
     private static final double WALK_SPEED = 0.46;
     /** How long a caravan stays on the roads before it heads home. */
     private static final int LIFETIME = 72000;
+    /** Stops closer than this (in blocks) are the same place: a caravan never goes from one to the other. */
+    public static final int SAME_PLACE = 10;
 
     private Region region = Region.STEPPE;
     private State state = State.TRAVELING;
@@ -1324,8 +1326,11 @@ public class CaravanMaster extends WanderingTrader {
         List<CaravanMaster> others = CaravanSpawner.caravans(level);
         CaravanData.Stop best = null;
         double bestScore = Double.MAX_VALUE;
+        // Two stops this close are the same place: no going from one to the other
+        BlockPos here = state == State.HALTED ? target : null;
         for (int pass = 0; pass < 2 && best == null; pass++) {
             for (CaravanData.Stop s : options) {
+                if (here != null && s.pos.distSqr(here) < SAME_PLACE * SAME_PLACE) continue;
                 if (pass == 0 && visited.contains(s.pos)) continue;
                 if (pass == 1 && !visited.isEmpty() && s.pos.equals(visited.get(visited.size() - 1))) continue;
                 int coming = 0;

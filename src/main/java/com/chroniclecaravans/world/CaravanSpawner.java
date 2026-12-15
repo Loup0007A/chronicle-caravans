@@ -104,8 +104,10 @@ public final class CaravanSpawner {
         Towns.tick(level);
         if (level.getGameTime() % 100 != 0) return;
         CaravanData data = CaravanData.get(level);
-        if (CCConfig.VILLAGE_STOPS.get() && level.getGameTime() % 600 == 0) {
-            for (ServerPlayer p : level.players()) scanVillages(level, p.blockPosition());
+        if (level.getGameTime() % 600 == 0) {
+            // Village stops next to a milestone are the milestone's (older worlds had both)
+            data.absorbVillages();
+            if (CCConfig.VILLAGE_STOPS.get()) for (ServerPlayer p : level.players()) scanVillages(level, p.blockPosition());
         }
         long now = level.getGameTime();
         data.caravans().values().removeIf(c -> now - c.lastSeen > LOST || c.lastSeen > now + 1000);

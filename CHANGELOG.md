@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0
+
+Thanks to your comments on CurseForge:
+
+- **Plots are found wherever there is room**: the town now tries every spot within its radius, nearest first, instead of a few directions, so a clearing between old buildings or off to the side is found. The radius is a new setting (`townRadius`, 48 blocks by default), and the stable may stand farther from the milestone.
+- **Choose a plot yourself**: in the town's ledger, "Choose plot" (or "Move plot") gives a **Plot Stake** for that building. Use it on the ground where the door should open: the building rises behind the stake, facing you, even on land that is not natural. The builders take down whatever stands there (never a container) and leave it by the door. Green sparks show where a plot lies.
+- **Skip the buildings you don't want**: click a building in the ledger's list, then "Skip it". A skipped building counts as built for the town's growth but brings nothing (no mayor without the town hall, no villagers without houses...), and the materials already given come back to you. "Build it after all" brings it back. Server owners can leave buildings out for every town with the new `townDisabledBuildings` setting (for example `town_hall, house, watchtower`, handy with villager mods).
+- **A milestone next to a village bell becomes the village's stop**: caravans no longer shuttle between a bell and a milestone a few blocks apart, or crowd both. Worlds that already have both are tidied up on their own, and parcels waiting at the bell move to the milestone. Caravans never go from one stop to another less than 10 blocks away.
+- The ledger's list now shows every building's state (built, under way, waiting, skipped); click one to see it in the works card.
+
 ## 2.0.0
 
 - **Merchant towns**: a relay that prospers grows into a town on its own. Every caravan halt (+10), every deal at a caravan or a trading post (+1) and every parcel sent or delivered (+2) makes a milestone prosper; a relay of tier 2 or more with 60 prosperity is founded as a **Hamlet**, then grows into a **Market Village** (250), a **Town** (600) and a **Trade City** (1,200).

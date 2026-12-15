@@ -7,6 +7,7 @@ import com.chroniclecaravans.block.InnSignBlock;
 import com.chroniclecaravans.block.TradingPostBlock;
 import com.chroniclecaravans.block.TradingPostBlockEntity;
 import com.chroniclecaravans.item.ParcelItem;
+import com.chroniclecaravans.item.PlotStakeItem;
 import com.chroniclecaravans.menu.DockMenu;
 import com.chroniclecaravans.menu.ParcelMenu;
 import com.chroniclecaravans.menu.TradingPostMenu;
@@ -154,6 +155,7 @@ public class ChronicleCaravans {
     public static final DeferredBlock<HitchingPostBlock> HITCHING_POST = BLOCKS.registerBlock("hitching_post", HitchingPostBlock::new, INN_PROPS);
     public static final DeferredItem<BlockItem> HITCHING_POST_ITEM = ITEMS.registerSimpleBlockItem("hitching_post", HITCHING_POST);
     public static final DeferredItem<Item> CHARTER = ITEMS.registerSimpleItem("relay_charter");
+    public static final DeferredItem<PlotStakeItem> PLOT_STAKE = ITEMS.registerItem("plot_stake", PlotStakeItem::new, SINGLE);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DockBlockEntity>> DOCK_BE = BLOCK_ENTITIES.register("loading_dock",
             () -> beType(DockBlockEntity::new, DOCK.get()));
@@ -200,6 +202,7 @@ public class ChronicleCaravans {
     //$$ public static final RegistryObject<HitchingPostBlock> HITCHING_POST = BLOCKS.register("hitching_post", () -> new HitchingPostBlock(innProps()));
     //$$ public static final RegistryObject<BlockItem> HITCHING_POST_ITEM = ITEMS.register("hitching_post", () -> new BlockItem(HITCHING_POST.get(), new Item.Properties()));
     //$$ public static final RegistryObject<Item> CHARTER = ITEMS.register("relay_charter", () -> new Item(new Item.Properties()));
+    //$$ public static final RegistryObject<PlotStakeItem> PLOT_STAKE = ITEMS.register("plot_stake", () -> new PlotStakeItem(new Item.Properties().stacksTo(1)));
     //$$ public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MODID);
     //$$ public static final RegistryObject<BlockEntityType<DockBlockEntity>> DOCK_BE = BLOCK_ENTITIES.register("loading_dock",
     //$$         () -> beType(DockBlockEntity::new, DOCK.get()));

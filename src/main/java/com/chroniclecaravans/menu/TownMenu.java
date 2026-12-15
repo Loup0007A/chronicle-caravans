@@ -2,6 +2,7 @@ package com.chroniclecaravans.menu;
 
 import com.chroniclecaravans.CCConfig;
 import com.chroniclecaravans.ChronicleCaravans;
+import com.chroniclecaravans.item.PlotStakeItem;
 import com.chroniclecaravans.platform.Compat;
 import com.chroniclecaravans.world.Buildings;
 import com.chroniclecaravans.world.CaravanData;
@@ -36,13 +37,16 @@ public class TownMenu extends AbstractContainerMenu {
             D_TIER = D_STALLS + 1, D_CAPACITY = D_TIER + 1, DATA = D_CAPACITY + 1;
     public static final int FLAG_OWNER = 1, FLAG_SUPPLY = 2, FLAG_WATCH = 4, FLAG_WAREHOUSE = 8, FLAG_INN = 16, FLAG_STABLE = 32;
     public static final int S_NAME = 0, S_FOUNDER = 1, DISPLAY = 2;
-    public static final int B_DELIVER = 0, B_SUPPLY = 1, B_WITHDRAW = 2;
+    /** Buttons; B_SELECT + k shows building k in the works card (again: back to the works under way). */
+    public static final int B_DELIVER = 0, B_SUPPLY = 1, B_WITHDRAW = 2, B_SKIP = 3, B_STAKE = 4, B_SELECT = 16;
 
     private final SimpleContainer display = new SimpleContainer(DISPLAY);
     private final ContainerData data = new SimpleContainerData(DATA);
     private final BlockPos town;
     private final Player player;
     private int refresh;
+    /** The building the works card shows (-1: the works under way). */
+    private int selected = -1;
 
     /** Client side. */
     public TownMenu(int id, Inventory inv) {
@@ -118,7 +122,7 @@ public class TownMenu extends AbstractContainerMenu {
         if (t.count(Buildings.Type.INN, true) > 0) flags |= FLAG_INN;
         if (t.count(Buildings.Type.STABLE, true) > 0) flags |= FLAG_STABLE;
         data.set(D_FLAGS, flags);
-        Town.Building site = t.site();
+        Town.Building site = shown(t);
         data.set(D_SITE, site == null ? 0 : t.buildings.indexOf(site) + 1);
         for (Buildings.Material m : Buildings.Material.values()) {
             data.set(D_GOT + m.ordinal(), site == null ? 0 : Math.min(site.got[m.ordinal()], site.type.need(m)));
@@ -140,6 +144,12 @@ public class TownMenu extends AbstractContainerMenu {
         ItemStack founder = new ItemStack(Items.PAPER);
         Compat.setName(founder, Component.literal(stop.ownerName.isEmpty() ? "?" : stop.ownerName));
         setIfChanged(S_FOUNDER, founder);
+    }
+
+    /** The building the works card shows: the one picked in the list, else the works under way. */
+    private Town.Building shown(Town t) {
+        if (selected >= 0 && selected < t.buildings.size()) return t.buildings.get(selected);
+        return t.site();
     }
 
     public boolean noPlot(int k) {
@@ -173,9 +183,19 @@ public class TownMenu extends AbstractContainerMenu {
         CaravanData.Stop stop = cd.stop(town);
         if (t == null || stop == null) return false;
         boolean ok = false;
+        if (id >= B_SELECT && id < B_SELECT + BUILDINGS) {
+            int k = id - B_SELECT;
+            selected = selected == k || k >= t.buildings.size() ? -1 : k;
+            Town.Building b = shown(t);
+            if (b != null) Towns.outline(level, b);
+            update();
+            return true;
+        }
+        Town.Building shown = shown(t);
         switch (id) {
             case B_DELIVER -> {
-                Town.Building site = t.site();
+                Town.Building site = shown;
+                if (site == null || site.state != Town.WAITING || !site.planned()) break;
                 int moved = Towns.deliver(site, sp.getInventory());
                 if (moved > 0) {
                     ok = true;
@@ -188,6 +208,25 @@ public class TownMenu extends AbstractContainerMenu {
                 if (owner(stop)) {
                     t.supply = !t.supply;
                     ok = true;
+                }
+            }
+            case B_SKIP -> {
+                if (owner(stop) && shown != null && Towns.toggleSkip(level, t, shown, sp)) {
+                    ok = true;
+                    Component msg = Component.translatable(shown.state == Town.SKIPPED ? "msg.chroniclecaravans.town_skipped" : "msg.chroniclecaravans.town_unskipped",
+                            Component.translatable("building.chroniclecaravans." + shown.type.key())).withStyle(ChatFormatting.YELLOW);
+                    sp.displayClientMessage(msg, true);
+                }
+            }
+            case B_STAKE -> {
+                if (owner(stop) && shown != null && shown.state == Town.WAITING) {
+                    ItemStack stake = PlotStakeItem.forBuilding(t, t.buildings.indexOf(shown));
+                    if (!sp.getInventory().add(stake)) net.minecraft.world.level.block.Block.popResource(level, sp.blockPosition(), stake);
+                    Towns.outline(level, shown);
+                    ok = true;
+                    Component msg = Component.translatable("msg.chroniclecaravans.stake_given",
+                            Component.translatable("building.chroniclecaravans." + shown.type.key())).withStyle(ChatFormatting.GREEN);
+                    sp.displayClientMessage(msg, true);
                 }
             }
             case B_WITHDRAW -> {

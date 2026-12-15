@@ -182,6 +182,36 @@ public class CaravanData extends SavedData {
         return s;
     }
 
+    /** How close a village bell and a milestone may be before they are one stop: the milestone's. */
+    public static final int VILLAGE_MERGE = 48;
+
+    /**
+     * A milestone near a village bell takes over the village's stop, so the caravans do not shuttle between the
+     * two (or crowd both). Returns the number of village stops absorbed.
+     */
+    public int absorbVillages(BlockPos milestone) {
+        List<BlockPos> gone = new ArrayList<>();
+        for (Stop s : stops.values()) {
+            if (s.village && s.pos.distSqr(milestone) <= (double) VILLAGE_MERGE * VILLAGE_MERGE) gone.add(s.pos);
+        }
+        for (BlockPos p : gone) {
+            // The parcels waiting at the bell, or sent to it, are the milestone's now
+            List<Parcel> waiting = depots.remove(p);
+            if (waiting != null) depot(milestone).addAll(waiting);
+            for (List<Parcel> list : depots.values()) for (Parcel parcel : list) if (parcel.dest.equals(p)) parcel.dest = milestone.immutable();
+            removeStopAndRoutes(p);
+        }
+        if (!gone.isEmpty()) setDirty();
+        return gone.size();
+    }
+
+    /** Every milestone absorbs the village stops close to it (worlds from before 2.1). */
+    public int absorbVillages() {
+        int n = 0;
+        for (Stop s : new ArrayList<>(stops.values())) if (!s.village && stops.containsKey(s.pos)) n += absorbVillages(s.pos);
+        return n;
+    }
+
     public void removeStop(BlockPos pos) {
         if (stops.remove(pos) != null) setDirty();
         if (towns.remove(pos) != null) setDirty();

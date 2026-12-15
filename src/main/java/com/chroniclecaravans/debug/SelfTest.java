@@ -57,6 +57,7 @@ import net.minecraft.world.level.GameRules;
 //#endif
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -292,6 +293,17 @@ public final class SelfTest {
         log("village scan added " + added + " at " + bell);
         check(v != null && v.village, "village bell registered as a stop");
         check(CaravanSpawner.scanVillages(level, bell) == 0, "village not registered twice");
+        // A milestone placed by the bell becomes the village's stop (no more caravans shuttling between the two)
+        BlockPos m = bell.offset(2, 0, 0);
+        BlockState ms = ChronicleCaravans.MILESTONE.get().defaultBlockState();
+        level.setBlockAndUpdate(m, ms);
+        ms.getBlock().setPlacedBy(level, m, ms, null, new ItemStack(ChronicleCaravans.MILESTONE_ITEM.get()));
+        check(data.stop(bell) == null && data.stop(m) != null && !data.stop(m).village, "a milestone by a village bell becomes the village's stop");
+        data.addVillage(bell, level.getGameTime() + 1000);
+        check(data.absorbVillages() >= 1 && data.stop(bell) == null, "older worlds: the bell's stop goes to the milestone beside it");
+        check(CaravanSpawner.scanVillages(level, bell) == 0, "the bell is not registered again");
+        data.removeStop(m);
+        level.setBlockAndUpdate(m, Blocks.AIR.defaultBlockState());
         BlockPos road = CaravanSpawner.findGround(level, stop.offset(ROAD / 2, 0, 0), 0, 3, level.getRandom());
         check(road != null && level.getBlockState(road.below()).is(Blocks.DIRT_PATH), "arrival point prefers the road");
         data.removeStop(bell);
@@ -859,8 +871,30 @@ public final class SelfTest {
         check(Towns.at(level, townPos) == null, "prosperity alone does not found a town");
     }
 
+    /** The clearings left in the paved plate: the only plots for the town hall (A) and the stall (B). */
+    private static final int[] PATCH_A = {9, -22, 19, -12}, PATCH_B = {-22, 5, -16, 11};
+
+    private static boolean inPatch(int x, int z, int[] p) {
+        return x >= p[0] && x <= p[2] && z >= p[1] && z <= p[3];
+    }
+
+    /** Paves the plate (bricks: no nature left to build on) but for two small clearings, or lifts the paving again. */
+    private static void townPaving(ServerLevel level, boolean on) {
+        int y = townPos.getY() - 1;
+        for (int dx = -30; dx <= 30; dx++) {
+            for (int dz = -30; dz <= 30; dz++) {
+                if (inPatch(dx, dz, PATCH_A) || inPatch(dx, dz, PATCH_B)) continue;
+                BlockPos p = new BlockPos(townPos.getX() + dx, y, townPos.getZ() + dz);
+                if (on) level.setBlock(p, Blocks.BRICKS.defaultBlockState(), 2);
+                else if (level.getBlockState(p).is(Blocks.BRICKS)) level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            }
+        }
+    }
+
     private static void townTier(ServerLevel level) {
         check(Towns.at(level, townPos) == null, "a tier 1 milestone stays a milestone, however prosperous");
+        // The plots are found even in two small clearings off the town's axes
+        townPaving(level, true);
         CaravanData.Stop s = CaravanData.get(level).stop(townPos);
         s.tier = CCConfig.TOWN_TIER.get();
         level.setBlockAndUpdate(townPos, level.getBlockState(townPos).setValue(MilestoneBlock.TIER, Math.min(4, s.tier)));
@@ -890,6 +924,9 @@ public final class SelfTest {
         check(square, "the market square around the milestone stays free");
         Town.Building hall = t.buildings.get(0), stall = t.buildings.size() > 1 ? t.buildings.get(1) : null;
         check(hall.type == Buildings.Type.TOWN_HALL, "the town hall comes first");
+        check(hall.planned() && townPos.offset(10, 0, -21).equals(hall.origin) && hall.rot == Rotation.NONE, "the town hall fits the only clearing big enough");
+        check(stall != null && stall.planned() && townPos.offset(-21, 0, 6).equals(stall.origin), "the stall finds the small clearing");
+        townPaving(level, false);
         // By hand (the ledger's Deliver button takes from the inventory the same way)
         SimpleContainer bag = new SimpleContainer(12);
         bag.setItem(0, new ItemStack(Items.SPRUCE_PLANKS, 64));
@@ -969,6 +1006,8 @@ public final class SelfTest {
         log("path blocks by the town hall's door: " + path);
         check(path >= 2, "a path leads from the door to the milestone");
         check(level.getEntitiesOfClass(RoadBuilder.class, new net.minecraft.world.phys.AABB(townPos).inflate(48), RoadBuilder::atSite).isEmpty(), "the builders leave");
+        // The server's config leaves the well out of the next level
+        CCConfig.TOWN_DISABLED.set("well");
         // Prosperous enough for every level: the town grows one level at a time, as its works are done
         t.prosperity = Towns.threshold(Towns.MAX_LEVEL);
     }
@@ -977,14 +1016,17 @@ public final class SelfTest {
         Town t = Towns.at(level, townPos);
         if (t == null) return;
         int planned = 0;
-        for (Town.Building b : t.buildings) if (b.planned()) planned++;
-        log("town level " + t.level + ": " + t.buildings.size() + " buildings, " + planned + " with a plot");
+        for (Town.Building b : t.buildings) if (b.planned() || b.state == Town.SKIPPED) planned++;
+        log("town level " + t.level + ": " + t.buildings.size() + " buildings, " + planned + " with a plot (or skipped)");
         check(t.level == expected, "the town reaches level " + expected);
         check(planned == t.buildings.size(), "level " + expected + ": every new building gets a plot");
+        if (expected == 2) townOwnerSays(level, t);
+        if (expected == 3) townStake(level, t);
         // At the last level, the last plot is left half supplied: the test client shows its works in the ledger
         Town.Building pending = expected == Towns.MAX_LEVEL ? t.buildings.remove(t.buildings.size() - 1) : null;
         Towns.finishAll(level, t);
         check(t.allDone(), "level " + expected + ": the works are finished");
+        if (expected == 3) townStakeBuilt(level);
         if (pending != null) {
             t.buildings.add(pending);
             pending.got[Buildings.Material.PLANKS.ordinal()] = Math.min(12, pending.type.need(Buildings.Material.PLANKS));
@@ -994,7 +1036,7 @@ public final class SelfTest {
         CaravanData data = CaravanData.get(level);
         switch (expected) {
             case 2 -> {
-                check(t.villagers == 4 && Towns.residents(level, t) >= 4, "villagers move into the houses");
+                check(t.villagers == 2 && Towns.residents(level, t) >= 2, "villagers move into the house (the other was skipped)");
                 check(t.count(Buildings.Type.WAREHOUSE, true) == 1, "the warehouse is built");
             }
             case 3 -> {
@@ -1010,9 +1052,81 @@ public final class SelfTest {
                 check(Towns.extraRoom(level) == 4 && Math.abs(Towns.visitBoost(level, townPos) - 2.0) < 1e-6, "a trade city draws more caravans");
                 check(Towns.stalls(level, townPos) == 2 && t.count(Buildings.Type.WATCHTOWER, true) == 1, "the watchtower stands");
                 long houses = t.count(Buildings.Type.HOUSE, true);
-                check(houses == 4 && t.villagers == 8, "four houses, eight villagers");
+                check(houses == 3 && t.villagers == 6, "three houses (one skipped), six villagers");
             }
         }
+    }
+
+    /** The owner skips a house; the config skipped the well. */
+    private static void townOwnerSays(ServerLevel level, Town t) {
+        Town.Building well = null, house = null;
+        for (Town.Building b : t.buildings) {
+            if (b.type == Buildings.Type.WELL) well = b;
+            if (b.type == Buildings.Type.HOUSE && house == null) house = b;
+        }
+        check(well != null && well.state == Town.SKIPPED && !well.planned(), "a building the config leaves out is skipped");
+        if (house == null) {
+            CCConfig.TOWN_DISABLED.set("");
+            return;
+        }
+        BlockPos crate = house.crate;
+        house.got[0] = 5;
+        check(Towns.toggleSkip(level, t, house, null) && house.state == Town.SKIPPED && !house.planned(), "the owner skips a building");
+        check(crate == null || !level.getBlockState(crate).is(Blocks.BARREL), "its barrel goes");
+        check(house.got[0] == 0, "its materials are given back");
+        check(well == null || !Towns.toggleSkip(level, t, well, null), "a building the config leaves out stays skipped");
+        CCConfig.TOWN_DISABLED.set("");
+    }
+
+    /** The owner wants the inn after all, and marks the stall's plot himself over a brick wall. */
+    private static void townStake(ServerLevel level, Town t) {
+        Town.Building inn = null, stall = null;
+        for (Town.Building b : t.buildings) {
+            if (b.type == Buildings.Type.INN) inn = b;
+            if (b.type == Buildings.Type.STALL && b.state == Town.WAITING) stall = b;
+        }
+        if (inn != null) {
+            Towns.toggleSkip(level, t, inn, null);
+            check(inn.state == Town.SKIPPED && Towns.toggleSkip(level, t, inn, null) && inn.state == Town.WAITING, "a skipped building can be built after all");
+        }
+        if (stall == null) {
+            check(false, "level 3 plans a stall");
+            return;
+        }
+        int index = t.buildings.indexOf(stall);
+        ItemStack stake = com.chroniclecaravans.item.PlotStakeItem.forBuilding(t, index);
+        check(com.chroniclecaravans.item.PlotStakeItem.target(level, stake, null) == stall, "a plot stake knows its building");
+        BlockPos front = townPos.offset(-25, 0, 25);
+        BlockPos wall = front.offset(0, 0, 3), chest = front.offset(1, 0, 2);
+        level.setBlockAndUpdate(wall, Blocks.BRICKS.defaultBlockState());
+        level.setBlockAndUpdate(wall.above(), Blocks.BRICKS.defaultBlockState());
+        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        check(Towns.markPlot(level, t, stall, front, Direction.NORTH) != null && !stall.forced, "a plot stake never takes a container");
+        level.setBlockAndUpdate(chest, Blocks.AIR.defaultBlockState());
+        check(Towns.markPlot(level, t, stall, townPos.offset(1, 0, 1), Direction.NORTH) != null, "nor the market square");
+        check(Towns.markPlot(level, t, stall, townPos.offset(Towns.radius() + 40, 0, 0), Direction.NORTH) != null, "nor land too far");
+        Component why = Towns.markPlot(level, t, stall, front, Direction.NORTH);
+        log("stake: " + (why == null ? "plot marked at " + stall.origin + " " + stall.rot : why.getString()));
+        check(why == null && stall.forced && front.equals(Buildings.door(stall.type, stall.rot, stall.origin)), "a plot stake marks the plot, the door at the stake");
+        check(stall.crate != null && level.getBlockState(stall.crate).is(Blocks.BARREL), "a barrel waits on the marked plot");
+        // After the works (finishAll below): the wall is down, its bricks left at the door
+        townStakeWall = wall;
+        townStakeFront = front;
+    }
+
+    private static BlockPos townStakeWall, townStakeFront;
+
+    private static void townStakeBuilt(ServerLevel level) {
+        if (townStakeWall == null) return;
+        boolean down = !level.getBlockState(townStakeWall).is(Blocks.BRICKS) && !level.getBlockState(townStakeWall.above()).is(Blocks.BRICKS);
+        int bricks = 0;
+        for (net.minecraft.world.entity.item.ItemEntity it : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(townStakeFront).inflate(4))) {
+            if (it.getItem().is(Items.BRICKS)) bricks += it.getItem().getCount();
+        }
+        log("marked plot: wall down " + down + ", bricks at the door " + bricks);
+        check(down && bricks >= 2, "the builders take down what stands on a marked plot and leave it at the door");
+        townStakeWall = null;
     }
 
     private static void clearBandits(ServerLevel level) {

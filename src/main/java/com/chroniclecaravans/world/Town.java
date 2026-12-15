@@ -16,7 +16,8 @@ import net.minecraft.world.level.block.Rotation;
  * caravans' dues) and its buildings, planned, waiting for materials, being built or done.
  */
 public final class Town {
-    public static final int WAITING = 0, BUILDING = 1, DONE = 2;
+    /** SKIPPED: the owner (or the config) does not want it; it counts as done but brings nothing. */
+    public static final int WAITING = 0, BUILDING = 1, DONE = 2, SKIPPED = 3;
 
     public final BlockPos pos;
     /** 0: not founded yet (prosperity is counted all the same). */
@@ -53,6 +54,8 @@ public final class Town {
         /** The barrel where materials are left for this building. */
         public BlockPos crate;
         public UUID builder;
+        /** A plot marked by the owner with a plot stake: the builders clear what is in the way there (not containers). */
+        public boolean forced;
         // Not saved: the steps of the work, worked out again when needed
         List<Buildings.Op> ops;
 
@@ -77,6 +80,7 @@ public final class Town {
         /** How far along it is, in percent. */
         public int percent() {
             if (state == DONE) return 100;
+            if (state == SKIPPED) return 0;
             if (state == WAITING) {
                 int need = 0, have = 0;
                 for (Material m : Material.values()) {
@@ -99,6 +103,7 @@ public final class Town {
             t.putInt("Progress", progress);
             if (crate != null) t.putLong("Crate", crate.asLong());
             if (builder != null) Nbt.putUUID(t, "Builder", builder);
+            if (forced) t.putBoolean("Forced", true);
             return t;
         }
 
@@ -118,6 +123,7 @@ public final class Town {
             b.progress = Nbt.getInt(t, "Progress");
             if (t.contains("Crate")) b.crate = BlockPos.of(Nbt.getLong(t, "Crate"));
             b.builder = Nbt.hasUUID(t, "Builder") ? Nbt.getUUID(t, "Builder") : null;
+            b.forced = Nbt.getBoolean(t, "Forced");
             return b;
         }
     }
@@ -136,7 +142,7 @@ public final class Town {
     }
 
     public boolean allDone() {
-        for (Building b : buildings) if (b.state != DONE) return false;
+        for (Building b : buildings) if (b.state != DONE && b.state != SKIPPED) return false;
         return true;
     }
 

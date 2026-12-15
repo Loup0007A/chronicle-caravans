@@ -230,6 +230,8 @@ public class MilestoneBlock extends Block {
         CaravanData.Stop stop = data.addStop(pos, placer == null ? null : placer.getUUID(),
                 placer == null ? "" : placer.getName().getString(), name, first);
         if (saved != null && saved.contains("SinceCall")) stop.lastCall = now - Nbt.getLong(saved, "SinceCall");
+        // A village bell close by: the milestone becomes the village's stop
+        int absorbed = data.absorbVillages(pos);
         if (saved != null && saved.contains("Tier")) {
             stop.tier = Math.max(1, Math.min(CCConfig.MAX_TIER.get(), Nbt.getInt(saved, "Tier")));
             showTier(server, pos, stop.tier);
@@ -242,6 +244,9 @@ public class MilestoneBlock extends Block {
                 p.sendSystemMessage(Component.translatable("msg.chroniclecaravans.stop_linked", l.displayName(), (int) Math.sqrt(l.pos.distSqr(pos))).withStyle(ChatFormatting.GRAY));
             } else {
                 p.sendSystemMessage(Component.translatable("msg.chroniclecaravans.stop_alone", CCConfig.LINK_RANGE.get()).withStyle(ChatFormatting.GRAY));
+            }
+            if (absorbed > 0) {
+                p.sendSystemMessage(Component.translatable("msg.chroniclecaravans.village_absorbed", CaravanData.VILLAGE_MERGE).withStyle(ChatFormatting.GRAY));
             }
             if (saved != null) {
                 p.sendSystemMessage(Component.translatable("msg.chroniclecaravans.stop_restored", Math.max(1, (int) Math.round((first - now) / 1200.0))).withStyle(ChatFormatting.GRAY));

@@ -1,7 +1,10 @@
 package com.chroniclecaravans.world;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import com.chroniclecaravans.CCConfig;
 import com.chroniclecaravans.ChronicleCaravans;
@@ -229,12 +232,15 @@ public final class Towns {
             if (t.prosperity >= threshold(1) && stop.tier >= CCConfig.TOWN_TIER.get()) found(level, data, t, stop);
             return;
         }
+        Land land = null;
+        boolean retry = now >= t.nextPlanTry;
         for (Town.Building b : t.buildings) {
             if (b.state != Town.WAITING) continue;
             if (!b.planned()) {
-                if (now >= t.nextPlanTry) {
+                if (retry) {
                     t.nextPlanTry = now + 600;
-                    if (plot(level, data, t, b)) data.setDirty();
+                    if (land == null) land = new Land(level, t);
+                    if (plot(level, data, t, b, land)) data.setDirty();
                 }
                 continue;
             }
@@ -278,36 +284,90 @@ public final class Towns {
 
     /** The buildings of the town's (new) level, each with its plot if one is free. */
     static void planLevel(ServerLevel level, CaravanData data, Town t) {
+        Land land = new Land(level, t);
         for (Type type : plan(t.level)) {
             Town.Building b = new Town.Building(type, t.count(type, false) + t.buildings.size());
             t.buildings.add(b);
-            plot(level, data, t, b);
+            if (disabled(type)) b.state = Town.SKIPPED;
+            else plot(level, data, t, b, land);
         }
+    }
+
+    /** The buildings the config says the towns never build (townDisabledBuildings). */
+    public static boolean disabled(Type type) {
+        for (String k : CCConfig.TOWN_DISABLED.get().split("[,; ]+")) {
+            if (k.trim().toLowerCase(Locale.ROOT).equals(type.key())) return true;
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------- plots
 
-    /** Finds a plot for a building around the milestone, facing it, and leaves the barrel for its materials. */
+    /** How far from the milestone the town lays out its plots. */
+    public static int radius() {
+        return CCConfig.TOWN_RADIUS.get();
+    }
+
+    /**
+     * What the town knows of the land while it looks for plots: for each column, the top of the ground, whether the
+     * ground is nature (and no road), and how many blocks of nature stand over it. Worked out once per column.
+     */
+    static final class Land {
+        final ServerLevel level;
+        final Town t;
+        private final Map<Long, int[]> cols = new HashMap<>();
+        static final int UNLOADED = Integer.MIN_VALUE;
+
+        Land(ServerLevel level, Town t) {
+            this.level = level;
+            this.t = t;
+        }
+
+        /** {ground y, 1 if the ground is free nature (0 for a road, a build, water), clear blocks above the ground}. */
+        int[] col(int x, int z) {
+            return cols.computeIfAbsent(BlockPos.asLong(x, 0, z), k -> {
+                if (!level.isLoaded(new BlockPos(x, t.pos.getY(), z))) return new int[] {UNLOADED, 0, 0};
+                int g = ground(level, x, z);
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+                BlockState top = level.getBlockState(p.set(x, g, z));
+                boolean ok = !top.is(ChronicleCaravans.ROADS) && !top.is(Blocks.DIRT_PATH);
+                for (int y = g; y >= g - 3 && ok; y--) ok = natural(level.getBlockState(p.set(x, y, z)));
+                int clear = 0;
+                while (clear < 16 && natural(level.getBlockState(p.set(x, g + 1 + clear, z)))) clear++;
+                return new int[] {g, ok ? 1 : 0, clear};
+            });
+        }
+    }
+
+    /**
+     * Finds a plot for a building around the milestone, facing it, and leaves the barrel for its materials. Every
+     * spot is tried, the nearest first (square rings around the market square), so a clearing anywhere in the
+     * town's radius is found.
+     */
     static boolean plot(ServerLevel level, CaravanData data, Town t, Town.Building b) {
+        return plot(level, data, t, b, new Land(level, t));
+    }
+
+    static boolean plot(ServerLevel level, CaravanData data, Town t, Town.Building b, Land land) {
         Type type = b.type;
         RandomSource rnd = RandomSource.create(t.pos.asLong() * 31 + t.buildings.indexOf(b) * 7919L);
-        int minR = SQUARE + 2 + Math.max(type.w, type.d) / 2;
-        int maxR = type.maxDist > 0 ? Math.max(minR + 2, type.maxDist) : 44;
-        for (int r = minR; r <= maxR; r += 2) {
-            int steps = Math.max(8, r);
-            double a0 = rnd.nextDouble() * Math.PI * 2;
-            for (int k = 0; k < steps; k++) {
-                double a = a0 + k * Math.PI * 2 / steps;
-                int cx = t.pos.getX() + (int) Math.round(Math.cos(a) * r), cz = t.pos.getZ() + (int) Math.round(Math.sin(a) * r);
-                int dx = t.pos.getX() - cx, dz = t.pos.getZ() - cz;
+        int minR = SQUARE + 2 + Math.min(type.w, type.d) / 2;
+        int maxR = Math.max(minR + 2, type.maxDist > 0 ? Math.min(type.maxDist, radius()) : radius());
+        for (int r = minR; r <= maxR; r++) {
+            int perimeter = 8 * r, k0 = rnd.nextInt(perimeter);
+            for (int k = 0; k < perimeter; k++) {
+                int[] c = ring(r, (k0 + k) % perimeter);
+                int cx = t.pos.getX() + c[0], cz = t.pos.getZ() + c[1];
+                int dx = -c[0], dz = -c[1];
                 Direction front = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? Direction.EAST : Direction.WEST) : (dz > 0 ? Direction.SOUTH : Direction.NORTH);
                 Rotation rot = Buildings.rotationFor(front);
                 int[] sz = Buildings.size(type, rot);
                 int ox = cx - sz[0] / 2, oz = cz - sz[1] / 2;
-                Integer base = site(level, t, b, ox, oz, sz[0], sz[1]);
+                Integer base = site(land, b, ox, oz, sz[0], sz[1], 3);
                 if (base == null) continue;
                 b.origin = new BlockPos(ox, base, oz);
                 b.rot = rot;
+                b.forced = false;
                 b.ops = null;
                 placeCrate(level, b);
                 return true;
@@ -316,49 +376,152 @@ public final class Towns {
         return false;
     }
 
-    /** The plot's floor level if a building fits there (flat enough, nothing built, no road, no water); else null. */
-    private static Integer site(ServerLevel level, Town t, Town.Building self, int ox, int oz, int sx, int sz) {
-        // Clear of the square, of the other buildings (and a lane between them), of the town's edge
+    /** The k-th point of the square ring at distance r around the centre (0 <= k < 8r). */
+    static int[] ring(int r, int k) {
+        int side = k / (2 * r), off = k % (2 * r) - r;
+        return switch (side) {
+            case 0 -> new int[] {off, -r};
+            case 1 -> new int[] {r, off};
+            case 2 -> new int[] {-off, r};
+            default -> new int[] {-r, -off};
+        };
+    }
+
+    /** Clear of the market square and of the other plots (with a lane between them). */
+    private static boolean free(Town t, Town.Building self, int ox, int oz, int sx, int sz, int lane) {
         int mx = t.pos.getX(), mz = t.pos.getZ();
         int nx = Math.max(ox, Math.min(mx, ox + sx - 1)), nz = Math.max(oz, Math.min(mz, oz + sz - 1));
-        if (Math.max(Math.abs(nx - mx), Math.abs(nz - mz)) <= SQUARE) return null;
+        if (Math.max(Math.abs(nx - mx), Math.abs(nz - mz)) <= SQUARE) return false;
         for (Town.Building o : t.buildings) {
-            if (o == self || !o.planned()) continue;
+            if (o == self || !o.planned() || o.state == Town.SKIPPED) continue;
             int[] os = Buildings.size(o.type, o.rot);
-            if (ox - 3 < o.origin.getX() + os[0] && o.origin.getX() < ox + sx + 3 && oz - 3 < o.origin.getZ() + os[1] && o.origin.getZ() < oz + sz + 3) return null;
+            if (ox - lane < o.origin.getX() + os[0] && o.origin.getX() < ox + sx + lane && oz - lane < o.origin.getZ() + os[1] && o.origin.getZ() < oz + sz + lane) {
+                return false;
+            }
         }
-        for (int x = ox - 1; x <= ox + sx; x++) {
-            for (int z = oz - 1; z <= oz + sz; z++) if (!level.isLoaded(new BlockPos(x, t.pos.getY(), z))) return null;
-        }
-        // Flat enough
+        return true;
+    }
+
+    /** The plot's floor level if a building fits there (flat enough, nothing built, no road, no water); else null. */
+    private static Integer site(Land land, Town.Building self, int ox, int oz, int sx, int sz, int lane) {
+        Town t = land.t;
+        if (!free(t, self, ox, oz, sx, sz, lane)) return null;
+        // Flat enough, and the ground is nature
         int[] heights = new int[sx * sz];
         int i = 0, lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
         for (int x = ox; x < ox + sx; x++) {
             for (int z = oz; z < oz + sz; z++) {
-                int g = ground(level, x, z);
-                heights[i++] = g;
-                lo = Math.min(lo, g);
-                hi = Math.max(hi, g);
+                int[] c = land.col(x, z);
+                if (c[0] == Land.UNLOADED || c[1] == 0) return null;
+                heights[i++] = c[0];
+                lo = Math.min(lo, c[0]);
+                hi = Math.max(hi, c[0]);
+                if (hi - lo > 3) return null;
             }
         }
-        if (hi - lo > 3 || Math.abs(lo - t.pos.getY()) > 12) return null;
+        if (Math.abs(lo - t.pos.getY()) > 12) return null;
         java.util.Arrays.sort(heights);
         int base = heights[heights.length / 2] + 1;
         int height = self.type.height;
-        // Nothing but nature in the way: no road, no player's block, no water
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        // Nothing but nature over it, and around it (a ring one block wide, three blocks up)
         for (int x = ox - 1; x <= ox + sx; x++) {
             for (int z = oz - 1; z <= oz + sz; z++) {
                 boolean ring = x < ox || z < oz || x >= ox + sx || z >= oz + sz;
-                BlockState g = level.getBlockState(p.set(x, base - 1, z));
-                if (g.is(ChronicleCaravans.ROADS) || g.is(Blocks.DIRT_PATH)) return null;
+                int[] c = land.col(x, z);
+                if (c[0] == Land.UNLOADED) return null;
+                if (ring && c[1] == 0 && c[0] >= base - 1) return null;
                 int top = ring ? base + 3 : base + height + 1;
-                for (int y = ring ? base - 1 : base - 3; y <= top; y++) {
-                    if (!natural(level.getBlockState(p.set(x, y, z)))) return null;
-                }
+                if (c[0] + c[2] < top) return null;
             }
         }
         return base;
+    }
+
+    // ---------------------------------------------------------------- the owner's say
+
+    /**
+     * The owner marks a plot for a building with a plot stake: {@code front} is where the door opens (the block in
+     * front of it, on the ground), {@code facing} the way the building looks. The builders will clear what is in the
+     * way there, except containers. Returns null if the plot is taken, else why not.
+     */
+    public static Component markPlot(ServerLevel level, Town t, Town.Building b, BlockPos front, Direction facing) {
+        if (b.state != Town.WAITING) return Component.translatable("msg.chroniclecaravans.stake_not_waiting");
+        Rotation rot = Buildings.rotationFor(facing);
+        BlockPos door0 = Buildings.door(b.type, rot, BlockPos.ZERO);
+        BlockPos origin = front.subtract(door0);
+        int[] sz = Buildings.size(b.type, rot);
+        int ox = origin.getX(), oz = origin.getZ(), base = origin.getY();
+        double far = Math.max(Math.abs(ox + sz[0] / 2.0 - t.pos.getX()), Math.abs(oz + sz[1] / 2.0 - t.pos.getZ()));
+        if (far > radius() + 16) return Component.translatable("msg.chroniclecaravans.stake_far", radius() + 16);
+        if (!free(t, b, ox, oz, sz[0], sz[1], 1)) return Component.translatable("msg.chroniclecaravans.stake_taken");
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = ox; x < ox + sz[0]; x++) {
+            for (int z = oz; z < oz + sz[1]; z++) {
+                if (!level.isLoaded(p.set(x, base, z))) return Component.translatable("msg.chroniclecaravans.stake_taken");
+                for (int y = base - 1; y <= base + b.type.height + 1; y++) {
+                    p.set(x, y, z);
+                    BlockState here = level.getBlockState(p);
+                    if (level.getBlockEntity(p) != null || here.getDestroySpeed(level, p) < 0) {
+                        return Component.translatable("msg.chroniclecaravans.stake_container", here.getBlock().getName());
+                    }
+                }
+            }
+        }
+        if (b.crate != null) removeCrate(level, b);
+        b.origin = new BlockPos(ox, base, oz);
+        b.rot = rot;
+        b.forced = true;
+        b.ops = null;
+        placeCrate(level, b);
+        outline(level, b);
+        CaravanData.get(level).setDirty();
+        return null;
+    }
+
+    /** Happy-villager sparks along the edge of a plot, so the owner sees where it lies. */
+    public static void outline(ServerLevel level, Town.Building b) {
+        if (!b.planned()) return;
+        int[] sz = Buildings.size(b.type, b.rot);
+        int ox = b.origin.getX(), oz = b.origin.getZ(), y = b.origin.getY();
+        for (int x = ox; x < ox + sz[0]; x++) {
+            for (int z = oz; z < oz + sz[1]; z++) {
+                if (x != ox && z != oz && x != ox + sz[0] - 1 && z != oz + sz[1] - 1) continue;
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x + 0.5, y + 0.3, z + 0.5, 2, 0.2, 0.2, 0.2, 0);
+            }
+        }
+    }
+
+    /**
+     * The owner does not want a building (or wants it after all): a skipped building counts as built for the town's
+     * growth but brings nothing. Its materials go back to {@code to} (or onto the ground at the milestone).
+     */
+    public static boolean toggleSkip(ServerLevel level, Town t, Town.Building b, ServerPlayer to) {
+        if (b.state == Town.SKIPPED) {
+            if (disabled(b.type)) return false;
+            b.state = Town.WAITING;
+            b.origin = null;
+            b.forced = false;
+            t.nextPlanTry = 0;
+            CaravanData.get(level).setDirty();
+            return true;
+        }
+        if (b.state != Town.WAITING) return false;
+        if (b.crate != null) removeCrate(level, b);
+        for (Material m : Material.values()) {
+            int n = Math.min(b.got[m.ordinal()], b.type.need(m));
+            b.got[m.ordinal()] = 0;
+            while (n > 0) {
+                ItemStack back = new ItemStack(m.icon, Math.min(64, n));
+                n -= back.getCount();
+                if (to == null || !to.getInventory().add(back)) Block.popResource(level, to == null ? t.pos.above() : to.blockPosition(), back);
+            }
+        }
+        b.state = Town.SKIPPED;
+        b.origin = null;
+        b.forced = false;
+        b.ops = null;
+        CaravanData.get(level).setDirty();
+        return true;
     }
 
     /** Nature only: air, ground, rock, plants, trees, snow. The towns never build over what players made. */
@@ -395,10 +558,25 @@ public final class Towns {
         for (int dx = 0; dx < 3; dx++) {
             BlockPos c = Buildings.place(b.type, b.rot, b.origin, dx, 0, b.type.d + 1);
             BlockState here = level.getBlockState(c);
-            if (!natural(here) || !level.getBlockState(c.below()).isSolid()) continue;
+            if (!(here.isAir() || (natural(here) && here.canBeReplaced())) || !level.getBlockState(c.below()).isSolid()) continue;
             level.setBlock(c, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.UP), 3);
             b.crate = c;
             return;
+        }
+        b.crate = null;
+    }
+
+    /** The barrel goes; what was left in it stays on the ground. */
+    static void removeCrate(ServerLevel level, Town.Building b) {
+        if (b.crate != null && level.getBlockState(b.crate).is(Blocks.BARREL)) {
+            if (level.getBlockEntity(b.crate) instanceof Container c) {
+                for (int i = 0; i < c.getContainerSize(); i++) {
+                    ItemStack s = c.getItem(i);
+                    if (!s.isEmpty()) Block.popResource(level, b.crate, s.copy());
+                    c.setItem(i, ItemStack.EMPTY);
+                }
+            }
+            level.setBlock(b.crate, Blocks.AIR.defaultBlockState(), 3);
         }
         b.crate = null;
     }
@@ -414,18 +592,7 @@ public final class Towns {
     static void startWork(ServerLevel level, CaravanData data, Town t, Town.Building b) {
         b.state = Town.BUILDING;
         b.progress = 0;
-        if (b.crate != null && level.getBlockState(b.crate).is(Blocks.BARREL)) {
-            // What was left over in the barrel stays on the ground
-            if (level.getBlockEntity(b.crate) instanceof Container c) {
-                for (int i = 0; i < c.getContainerSize(); i++) {
-                    ItemStack s = c.getItem(i);
-                    if (!s.isEmpty()) Block.popResource(level, b.crate, s.copy());
-                    c.setItem(i, ItemStack.EMPTY);
-                }
-            }
-            level.setBlock(b.crate, Blocks.AIR.defaultBlockState(), 3);
-        }
-        b.crate = null;
+        removeCrate(level, b);
         BlockPos door = Buildings.door(b.type, b.rot, b.origin);
         RoadBuilder builder = RoadBuilder.atSite(level, door, b.origin);
         b.builder = builder == null ? null : builder.getUUID();
@@ -451,7 +618,7 @@ public final class Towns {
             if (!level.isLoaded(op.pos())) return;
             checks++;
             b.progress++;
-            if (apply(level, op)) {
+            if (apply(level, b, op)) {
                 t.budget -= 1F;
                 last = op.pos();
             }
@@ -462,9 +629,21 @@ public final class Towns {
         else if (level.getGameTime() % 100 == 0) data.setDirty();
     }
 
-    /** One step of the work, if the block there is still nature (or air). Returns whether the world changed. */
-    static boolean apply(ServerLevel level, Op op) {
+    /**
+     * One step of the work, if the block there is still nature (or air), or, on a plot the owner marked, anything in
+     * the footprint but a container (what is taken down drops at the door). Returns whether the world changed.
+     */
+    static boolean apply(ServerLevel level, Town.Building b, Op op) {
         BlockState here = level.getBlockState(op.pos());
+        if (b.forced && !here.isAir() && !natural(here) && inside(b, op.pos()) && op.kind() != Buildings.FILL
+                && level.getBlockEntity(op.pos()) == null && here.getDestroySpeed(level, op.pos()) >= 0) {
+            // The owner marked this plot: take down what stands in the way, its drops at the door
+            BlockPos door = Buildings.door(b.type, b.rot, b.origin);
+            Block.dropResources(here, level, door.above());
+            level.setBlock(op.pos(), Blocks.AIR.defaultBlockState(), 2 | 16);
+            here = Blocks.AIR.defaultBlockState();
+            if (op.kind() == Buildings.CLEAR) return true;
+        }
         switch (op.kind()) {
             case Buildings.CLEAR -> {
                 if (here.isAir() || !natural(here)) return false;
@@ -488,6 +667,12 @@ public final class Towns {
                 return true;
             }
         }
+    }
+
+    /** Whether a position lies in a building's footprint (not the ring around it). */
+    static boolean inside(Town.Building b, BlockPos pos) {
+        int[] sz = Buildings.size(b.type, b.rot);
+        return pos.getX() >= b.origin.getX() && pos.getX() < b.origin.getX() + sz[0] && pos.getZ() >= b.origin.getZ() && pos.getZ() < b.origin.getZ() + sz[1];
     }
 
     /** The building stands: its people move in, a path leads to the milestone. */
@@ -555,12 +740,12 @@ public final class Towns {
     public static void finishAll(ServerLevel level, Town t) {
         CaravanData data = CaravanData.get(level);
         for (Town.Building b : new ArrayList<>(t.buildings)) {
-            if (b.state == Town.DONE) continue;
+            if (b.state == Town.DONE || b.state == Town.SKIPPED) continue;
             if (!b.planned() && !plot(level, data, t, b)) continue;
             for (Material m : Material.values()) b.got[m.ordinal()] = Math.max(b.got[m.ordinal()], b.type.need(m));
             if (b.state == Town.WAITING) startWork(level, data, t, b);
             List<Op> ops = ops(t, b);
-            while (b.progress < ops.size()) apply(level, ops.get(b.progress++));
+            while (b.progress < ops.size()) apply(level, b, ops.get(b.progress++));
             complete(level, data, t, b);
         }
     }

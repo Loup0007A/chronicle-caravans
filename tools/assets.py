@@ -486,6 +486,38 @@ save(charter, 'textures', 'item', 'relay_charter.png')
 jsave({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'chroniclecaravans:item/relay_charter'}}, 'models', 'item', 'relay_charter.json')
 
 
+# ------------------------------------------------------------------ plot stake: a sharpened stake with the town's pennant
+rnd = random.Random(31)
+stake = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+WOOD = (150, 108, 62)
+# The stake, leaning: from the point (bottom left) up to the head (top right)
+for i in range(11):
+    x, y = 3 + i, 14 - i
+    px(stake, x, y, WOOD, 0.86 + 0.12 * rnd.random())
+    if i > 0:
+        px(stake, x - 1, y, WOOD, 0.66 + 0.1 * rnd.random())
+    if 1 < i < 10:
+        px(stake, x, y + 1, WOOD, 0.56)
+px(stake, 2, 15, WOOD, 0.5)
+px(stake, 3, 15, WOOD, 0.62)
+# Its head, cut flat, and a band of rope
+px(stake, 13, 3, WOOD, 1.12)
+px(stake, 14, 3, WOOD, 0.9)
+px(stake, 13, 2, WOOD, 1.0)
+ROPE = (206, 184, 132)
+for (x, y) in ((10, 6), (11, 6), (10, 7)):
+    px(stake, x, y, ROPE, 0.95)
+# The pennant: guild green with a gold edge, flying from the head
+FLAG = (40, 140, 72)
+GOLDC = (226, 186, 72)
+for (x, y, k) in ((12, 2, 1.0), (11, 2, 1.05), (10, 2, 1.0), (9, 2, 0.95), (8, 2, 0.9), (12, 3, 0.85), (11, 3, 0.88), (10, 3, 0.82), (9, 3, 0.78),
+                  (12, 4, 0.72), (11, 4, 0.7)):
+    px(stake, x, y, FLAG, k)
+for x in range(8, 13):
+    px(stake, x, 1, GOLDC, 0.95 + 0.06 * (x % 2))
+save(stake, 'textures', 'item', 'plot_stake.png')
+jsave({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'chroniclecaravans:item/plot_stake'}}, 'models', 'item', 'plot_stake.json')
+
 # ------------------------------------------------------------------ hitching post (model with vanilla textures)
 def el(frm, to, tex, faces=('north', 'south', 'east', 'west', 'up', 'down')):
     return {'from': frm, 'to': to, 'faces': {f: {'texture': (tex[f] if isinstance(tex, dict) else tex)} for f in faces}}
@@ -541,7 +573,7 @@ import sys
 if '--preview' in sys.argv:
     names = [('block', 'loading_dock_side_out'), ('block', 'loading_dock_side_in'), ('block', 'loading_dock_top'), ('block', 'loading_dock_bottom'),
              ('block', 'trading_post_front'), ('block', 'trading_post_side'), ('block', 'trading_post_top'), ('block', 'trading_post_board'),
-             ('item', 'caravan_parcel'), ('block', 'inn_sign'), ('item', 'caravan_atlas'), ('item', 'relay_charter')]
+             ('item', 'caravan_parcel'), ('block', 'inn_sign'), ('item', 'caravan_atlas'), ('item', 'relay_charter'), ('item', 'plot_stake')]
     sheet = Image.new('RGBA', (len(names) * 136, 136), (40, 40, 48, 255))
     for i, (kind, n) in enumerate(names):
         t = Image.open(os.path.join(ASSETS, 'textures', kind, n + '.png')).convert('RGBA').resize((128, 128), Image.NEAREST)

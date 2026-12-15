@@ -167,7 +167,44 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
         return tip;
     }
 
-    /** The works under way: what the building still needs, and how to bring it. */
+    /** A button of the works card: where it is, what it sends, whether it can be pressed, what it says on hover. */
+    private record Btn(int x, int y, int w, int id, Component label, boolean on, Component tip) {}
+
+    /** The works card's buttons, for the building it shows (the same list draws them and takes the clicks). */
+    private List<Btn> buttons() {
+        List<Btn> out = new ArrayList<>();
+        int site = menu.get(TownMenu.D_SITE) - 1;
+        if (site < 0) return out;
+        int lx = x0 + 14, cy = y0 + 68, bh = H - 96;
+        int rowA = cy + bh - 44, rowB = cy + bh - 22, left = lx + 6, right = lx + 86, lw = 76, rw = LW - 92;
+        boolean owner = (flags() & TownMenu.FLAG_OWNER) != 0;
+        Component ownerOnly = Component.translatable("gui.chroniclecaravans.town.owner_only");
+        int state = menu.buildingState(site);
+        if (state == Town.SKIPPED) {
+            out.add(new Btn(left, rowB, LW - 12, TownMenu.B_SKIP, Component.translatable("gui.chroniclecaravans.town.unskip"), owner,
+                    owner ? Component.translatable("gui.chroniclecaravans.town.unskip_tip") : ownerOnly));
+            return out;
+        }
+        if (state != Town.WAITING) return out;
+        Component skipTip = owner ? Component.translatable("gui.chroniclecaravans.town.skip_tip") : ownerOnly;
+        if (menu.noPlot(site)) {
+            out.add(new Btn(left, rowB, lw, TownMenu.B_STAKE, Component.translatable("gui.chroniclecaravans.town.stake"), owner,
+                    owner ? Component.translatable("gui.chroniclecaravans.town.stake_tip") : ownerOnly));
+            out.add(new Btn(right, rowB, rw, TownMenu.B_SKIP, Component.translatable("gui.chroniclecaravans.town.skip"), owner, skipTip));
+            return out;
+        }
+        out.add(new Btn(left, rowA, lw, TownMenu.B_STAKE, Component.translatable("gui.chroniclecaravans.town.move_plot"), owner,
+                owner ? Component.translatable("gui.chroniclecaravans.town.stake_tip") : ownerOnly));
+        out.add(new Btn(right, rowA, rw, TownMenu.B_SKIP, Component.translatable("gui.chroniclecaravans.town.skip"), owner, skipTip));
+        out.add(new Btn(left, rowB, lw, TownMenu.B_DELIVER, Component.translatable("gui.chroniclecaravans.town.deliver"), true,
+                Component.translatable("gui.chroniclecaravans.town.deliver_tip")));
+        boolean supply = (flags() & TownMenu.FLAG_SUPPLY) != 0;
+        out.add(new Btn(right, rowB, rw, TownMenu.B_SUPPLY, Component.translatable(supply ? "gui.chroniclecaravans.town.supply_on" : "gui.chroniclecaravans.town.supply_off"),
+                owner, Component.translatable("gui.chroniclecaravans.town.supply_tip", Towns.SUPPLY_BATCH, Towns.ITEMS_PER_EMERALD)));
+        return out;
+    }
+
+    /** The works card: the building under way (or the one picked in the list), what it still needs, how to bring it. */
     private List<Component> works(GuiGraphics g, int cy, int mx, int my) {
         int lx = x0 + 14, bh = H - 96;
         List<Component> tip = null;
@@ -190,61 +227,61 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
             UiKit.text(g, font, Component.translatable("gui.chroniclecaravans.town.building", pc), lx + 26, cy + 31, UiKit.GOOD);
             UiKit.bar(g, lx + 6, cy + 46, LW - 12, pc, 100, true);
             UiKit.wrap(g, font, Component.translatable("gui.chroniclecaravans.town.builders"), lx + 6, cy + 58, LW - 12, UiKit.INK_SOFT);
-            return null;
-        }
-        if (menu.noPlot(site)) {
+        } else if (state == Town.DONE) {
+            UiKit.text(g, font, Component.translatable("gui.chroniclecaravans.town.done"), lx + 26, cy + 31, UiKit.GOOD);
+            UiKit.wrap(g, font, Component.translatable("building.chroniclecaravans." + type.key() + ".desc"), lx + 6, cy + 46, LW - 12, UiKit.INK_SOFT);
+        } else if (state == Town.SKIPPED) {
+            UiKit.text(g, font, Component.translatable("gui.chroniclecaravans.town.skipped"), lx + 26, cy + 31, UiKit.INK_SOFT);
+            UiKit.wrap(g, font, Component.translatable("gui.chroniclecaravans.town.skipped_text"), lx + 6, cy + 46, LW - 12, UiKit.INK_SOFT);
+        } else if (menu.noPlot(site)) {
             UiKit.text(g, font, Component.translatable("gui.chroniclecaravans.town.no_plot_short"), lx + 26, cy + 31, UiKit.BAD);
             UiKit.wrap(g, font, Component.translatable("gui.chroniclecaravans.town.no_plot"), lx + 6, cy + 44, LW - 12, UiKit.INK_SOFT);
-            return null;
+        } else {
+            UiKit.text(g, font, Component.translatable("gui.chroniclecaravans.town.waiting"), lx + 26, cy + 31, UiKit.INK_SOFT);
+            // What it needs: three columns
+            int k = 0;
+            for (Buildings.Material m : Buildings.Material.values()) {
+                int need = menu.get(TownMenu.D_NEED + m.ordinal());
+                if (need <= 0) continue;
+                int got = menu.get(TownMenu.D_GOT + m.ordinal());
+                int mx0 = lx + 6 + (k % 3) * 60, my0 = cy + 44 + (k / 3) * 18;
+                g.renderItem(new ItemStack(m.icon), mx0, my0);
+                UiKit.text(g, font, got + "/" + need, mx0 + 18, my0 + 5, got >= need ? UiKit.GOOD : UiKit.INK);
+                if (in(mx, my, mx0, my0, 58, 16)) tip = List.of(Component.translatable("material.chroniclecaravans." + m.name().toLowerCase(java.util.Locale.ROOT)),
+                        Component.translatable("gui.chroniclecaravans.town.material_tip").withStyle(ChatFormatting.GRAY));
+                k++;
+            }
+            UiKit.text(g, font, UiKit.fit(font, Component.translatable("gui.chroniclecaravans.town.crate").getString(), LW - 12), lx + 6, cy + 82, UiKit.INK_SOFT);
         }
-        UiKit.text(g, font, Component.translatable("gui.chroniclecaravans.town.waiting"), lx + 26, cy + 31, UiKit.INK_SOFT);
-        // What it needs: two columns
-        int k = 0;
-        for (Buildings.Material m : Buildings.Material.values()) {
-            int need = menu.get(TownMenu.D_NEED + m.ordinal());
-            if (need <= 0) continue;
-            int got = menu.get(TownMenu.D_GOT + m.ordinal());
-            int mx0 = lx + 6 + (k % 2) * 92, my0 = cy + 44 + (k / 2) * 18;
-            g.renderItem(new ItemStack(m.icon), mx0, my0);
-            UiKit.text(g, font, got + " / " + need, mx0 + 19, my0 + 5, got >= need ? UiKit.GOOD : UiKit.INK);
-            if (in(mx, my, mx0, my0, 88, 16)) tip = List.of(Component.translatable("material.chroniclecaravans." + m.name().toLowerCase(java.util.Locale.ROOT)),
-                    Component.translatable("gui.chroniclecaravans.town.material_tip").withStyle(ChatFormatting.GRAY));
-            k++;
+        for (Btn b : buttons()) {
+            boolean hover = in(mx, my, b.x(), b.y(), b.w(), 16);
+            UiKit.button(g, font, b.x(), b.y(), b.w(), 16, b.label(), !b.on() ? UiKit.BUTTON_OFF : hover ? UiKit.BUTTON_HOVER : UiKit.BUTTON);
+            if (hover) tip = List.of(b.tip());
         }
-        // Hand it over, or let the caravans bring it
-        int by = cy + bh - 22;
-        boolean dHover = in(mx, my, lx + 6, by, 76, 16);
-        UiKit.button(g, font, lx + 6, by, 76, 16, Component.translatable("gui.chroniclecaravans.town.deliver"), dHover ? UiKit.BUTTON_HOVER : UiKit.BUTTON);
-        if (dHover) tip = List.of(Component.translatable("gui.chroniclecaravans.town.deliver_tip"));
-        boolean supply = (flags() & TownMenu.FLAG_SUPPLY) != 0, owner = (flags() & TownMenu.FLAG_OWNER) != 0;
-        boolean sHover = owner && in(mx, my, lx + 86, by, LW - 92, 16);
-        UiKit.button(g, font, lx + 86, by, LW - 92, 16, Component.translatable(supply ? "gui.chroniclecaravans.town.supply_on" : "gui.chroniclecaravans.town.supply_off"),
-                owner ? (sHover ? UiKit.BUTTON_HOVER : UiKit.BUTTON) : UiKit.BUTTON_OFF);
-        if (in(mx, my, lx + 86, by, LW - 92, 16)) {
-            tip = List.of(Component.translatable("gui.chroniclecaravans.town.supply_tip", Towns.SUPPLY_BATCH, Towns.ITEMS_PER_EMERALD));
-        }
-        UiKit.text(g, font, UiKit.fit(font, Component.translatable("gui.chroniclecaravans.town.crate").getString(), LW - 12), lx + 6, by - 12, UiKit.INK_SOFT);
         return tip;
     }
 
-    /** Every building of the town, with how far along it is. */
+    /** Every building of the town, with how far along it is; a click shows one in the works card. */
     private List<Component> buildings(GuiGraphics g, int cy, int mx, int my) {
         int rx = x0 + 14 + LW + 6, rw = W - 28 - LW - 6, bh = H - 96;
         List<Component> tip = null;
         UiKit.card(g, rx, cy, rw, bh, UiKit.CARD);
         cardTitle(g, UiKit.I_STAR, Component.translatable("gui.chroniclecaravans.town.buildings"), rx + 6, cy + 6);
-        int n = menu.get(TownMenu.D_COUNT);
+        int n = menu.get(TownMenu.D_COUNT), shown = menu.get(TownMenu.D_SITE) - 1;
         int y = cy + 20;
         for (int k = 0; k < n && y <= cy + bh - 10; k++) {
             int state = menu.buildingState(k);
-            int icon = state == Town.DONE ? UiKit.I_CHECK : state == Town.BUILDING ? UiKit.I_ROAD : UiKit.I_CLOCK;
+            if (k == shown) g.fill(rx + 3, y - 2, rx + rw - 3, y + 8, 0x33A0702A);
+            int icon = state == Town.DONE ? UiKit.I_CHECK : state == Town.BUILDING ? UiKit.I_ROAD : state == Town.SKIPPED ? UiKit.I_CROSS : UiKit.I_CLOCK;
             UiKit.icon(g, icon, rx + 6, y - 1);
             String name = building(menu.buildingType(k)).getString();
-            if (state != Town.DONE) name += " " + menu.buildingPercent(k) + "%";
-            UiKit.text(g, font, UiKit.fit(font, name, rw - 22), rx + 18, y, state == Town.DONE ? UiKit.GOOD : UiKit.INK);
+            if (state == Town.WAITING || state == Town.BUILDING) name += " " + menu.buildingPercent(k) + "%";
+            int color = state == Town.DONE ? UiKit.GOOD : state == Town.SKIPPED ? UiKit.INK_SOFT : UiKit.INK;
+            UiKit.text(g, font, UiKit.fit(font, name, rw - 22), rx + 18, y, color);
             if (in(mx, my, rx + 4, y - 1, rw - 8, 9)) {
                 tip = List.of(building(menu.buildingType(k)).copy().withStyle(ChatFormatting.GOLD),
-                        Component.translatable("building.chroniclecaravans." + menu.buildingType(k).key() + ".desc"));
+                        Component.translatable("building.chroniclecaravans." + menu.buildingType(k).key() + ".desc"),
+                        Component.translatable("gui.chroniclecaravans.town.select_tip").withStyle(ChatFormatting.GRAY));
             }
             y += 9;
         }
@@ -269,16 +306,18 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
             ding();
             return true;
         }
-        int site = menu.get(TownMenu.D_SITE) - 1;
-        if (site >= 0 && menu.buildingState(site) == Town.WAITING && !menu.noPlot(site)) {
-            int by = cy + bh - 22;
-            if (in(mx, my, lx + 6, by, 76, 16)) {
-                send(TownMenu.B_DELIVER);
+        for (Btn b : buttons()) {
+            if (b.on() && in(mx, my, b.x(), b.y(), b.w(), 16)) {
+                send(b.id());
                 ding();
                 return true;
             }
-            if (in(mx, my, lx + 86, by, LW - 92, 16)) {
-                send(TownMenu.B_SUPPLY);
+        }
+        // A building of the list: shown in the works card (again: back to the works under way)
+        int rx = x0 + 14 + LW + 6, rw = W - 28 - LW - 6, n = menu.get(TownMenu.D_COUNT);
+        for (int k = 0, y = cy + 20; k < n && y <= cy + bh - 10; k++, y += 9) {
+            if (in(mx, my, rx + 4, y - 1, rw - 8, 9)) {
+                send(TownMenu.B_SELECT + k);
                 ding();
                 return true;
             }
