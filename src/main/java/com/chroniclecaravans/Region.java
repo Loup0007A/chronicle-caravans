@@ -195,6 +195,16 @@ public enum Region {
         return name().toLowerCase();
     }
 
+    /** What this region's caravans sell. */
+    public Good[] goods() {
+        return goods;
+    }
+
+    /** What this region's caravans look for. */
+    public Good[] wants() {
+        return wants;
+    }
+
     public MutableComponent label() {
         return Component.translatable("region.chroniclecaravans." + key()).withStyle(color);
     }

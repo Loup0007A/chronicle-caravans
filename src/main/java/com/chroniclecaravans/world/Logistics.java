@@ -94,10 +94,23 @@ public final class Logistics {
 
     /** The stop a dock address designates: a stop with that name (case and accents as typed, spaces trimmed). */
     public static CaravanData.Stop byAddress(CaravanData data, String address) {
+        return byAddress(data, address, null);
+    }
+
+    /**
+     * The same, preferring a stop of {@code owner} if an old world still has two stops of that name (names are
+     * unique now): a dock never ships to a stranger's stop that took its address.
+     */
+    public static CaravanData.Stop byAddress(CaravanData data, String address, java.util.UUID owner) {
         String a = address == null ? "" : address.strip();
         if (a.isEmpty()) return null;
-        for (CaravanData.Stop s : data.stops()) if (s.name.strip().equalsIgnoreCase(a)) return s;
-        return null;
+        CaravanData.Stop best = null;
+        for (CaravanData.Stop s : data.stops()) {
+            if (!s.name.strip().equalsIgnoreCase(a)) continue;
+            if (owner != null && owner.equals(s.owner)) return s;
+            if (best == null) best = s;
+        }
+        return best;
     }
 
     // ---------------------------------------------------------------- docks
@@ -139,7 +152,7 @@ public final class Logistics {
         int shipped = 0;
         for (DockBlockEntity dock : docksOf(level, stop.pos)) {
             if (!dock.outgoing() || dock.goodsCount() == 0) continue;
-            CaravanData.Stop dest = byAddress(data, dock.address());
+            CaravanData.Stop dest = byAddress(data, dock.address(), dock.owner());
             if (dest == null || dest.pos.equals(stop.pos)) {
                 dock.setStatus(DockBlockEntity.NO_ADDRESS);
                 continue;

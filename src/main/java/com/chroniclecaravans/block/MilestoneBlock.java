@@ -227,6 +227,8 @@ public class MilestoneBlock extends Block {
         long first = now + CCConfig.FIRST_VISIT_DELAY.get() * 20L;
         if (saved != null && saved.contains("Remaining")) first = now + Nbt.getLong(saved, "Remaining");
         String name = custom != null ? custom.getString() : saved != null ? Nbt.getString(saved, "Name") : "";
+        // Names are dock addresses: never two stops with the same one
+        name = data.uniqueName(name, pos);
         CaravanData.Stop stop = data.addStop(pos, placer == null ? null : placer.getUUID(),
                 placer == null ? "" : placer.getName().getString(), name, first);
         if (saved != null && saved.contains("SinceCall")) stop.lastCall = now - Nbt.getLong(saved, "SinceCall");
@@ -255,6 +257,29 @@ public class MilestoneBlock extends Block {
     }
 
     // ---------------------------------------------------------------- breaking
+
+    /** Whether this player may break the milestone: its owner, an operator, a player in creative (or nobody owns it). */
+    public static boolean mayBreak(ServerLevel level, BlockPos pos, ServerPlayer p) {
+        if (!CCConfig.PROTECT_MILESTONES.get() || p.getAbilities().instabuild || Compat.isOp(p)) return true;
+        CaravanData.Stop s = CaravanData.get(level).stop(pos);
+        return s == null || s.owner == null || s.owner.equals(p.getUUID());
+    }
+
+    @Override
+    //#if mc120
+    //$$ public float getDestroyProgress(BlockState state, Player player, net.minecraft.world.level.BlockGetter getter, BlockPos pos) {
+    //#else
+    protected float getDestroyProgress(BlockState state, Player player, net.minecraft.world.level.BlockGetter getter, BlockPos pos) {
+    //#endif
+        if (getter instanceof ServerLevel server && player instanceof ServerPlayer sp && !mayBreak(server, pos, sp)) {
+            CaravanData.Stop s = CaravanData.get(server).stop(pos);
+            Component msg = Component.translatable("msg.chroniclecaravans.milestone_owned", s == null || s.ownerName.isEmpty() ? "?" : s.ownerName)
+                    .withStyle(ChatFormatting.RED);
+            sp.displayClientMessage(msg, true);
+            return 0F;
+        }
+        return super.getDestroyProgress(state, player, getter, pos);
+    }
 
     /** What the milestone remembers when it is picked up with Silk Touch. */
     public static CompoundTag snapshot(ServerLevel level, BlockPos pos) {
@@ -326,12 +351,16 @@ public class MilestoneBlock extends Block {
     //$$ @Override
     //$$ protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
     //$$     super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-    //$$     if (!level.getBlockState(pos).is(this)) CaravanData.get(level).removeStopAndRoutes(pos);
+    //$$     if (!level.getBlockState(pos).is(this)) {
+    //$$         com.chroniclecaravans.world.Towns.milestoneGone(level, pos);
+    //$$         CaravanData.get(level).removeStopAndRoutes(pos);
+    //$$     }
     //$$ }
     //#else
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) {
+            com.chroniclecaravans.world.Towns.milestoneGone(server, pos);
             CaravanData.get(server).removeStopAndRoutes(pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

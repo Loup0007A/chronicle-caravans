@@ -120,6 +120,10 @@ public final class CaravanCommands {
             c.getSource().sendFailure(Component.translatable("msg.chroniclecaravans.not_yours"));
             return 0;
         }
+        if (s != null && data.nameTaken(clean(name), s.pos)) {
+            c.getSource().sendFailure(Component.translatable("msg.chroniclecaravans.name_taken", clean(name)));
+            return 0;
+        }
         if (s != null) s.name = clean(name);
         else inn.name = clean(name);
         data.setDirty();

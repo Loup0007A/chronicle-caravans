@@ -50,6 +50,8 @@ public final class Town {
         public Rotation rot = Rotation.NONE;
         public int state = WAITING;
         public final int[] got = new int[Material.values().length];
+        /** Of {@link #got}, what the caravans brought (paid by the treasury): never refunded into a pocket. */
+        public final int[] bought = new int[Material.values().length];
         public int progress;
         /** The barrel where materials are left for this building. */
         public BlockPos crate;
@@ -100,6 +102,7 @@ public final class Town {
             t.putInt("Rot", rot.ordinal());
             t.putInt("State", state);
             t.putIntArray("Got", got);
+            t.putIntArray("Bought", bought);
             t.putInt("Progress", progress);
             if (crate != null) t.putLong("Crate", crate.asLong());
             if (builder != null) Nbt.putUUID(t, "Builder", builder);
@@ -120,6 +123,8 @@ public final class Town {
             b.state = Nbt.getInt(t, "State");
             int[] got = Nbt.getIntArray(t, "Got");
             for (int i = 0; i < Math.min(got.length, b.got.length); i++) b.got[i] = got[i];
+            int[] bought = Nbt.getIntArray(t, "Bought");
+            for (int i = 0; i < Math.min(bought.length, b.bought.length); i++) b.bought[i] = bought[i];
             b.progress = Nbt.getInt(t, "Progress");
             if (t.contains("Crate")) b.crate = BlockPos.of(Nbt.getLong(t, "Crate"));
             b.builder = Nbt.hasUUID(t, "Builder") ? Nbt.getUUID(t, "Builder") : null;
@@ -146,6 +151,10 @@ public final class Town {
         return true;
     }
 
+    /** The mayor's orders of the day ({@link Orders}), and the day they were posted. */
+    public final List<Orders.Order> orders = new ArrayList<>();
+    public long ordersDay = -1;
+
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
         t.putLong("Pos", pos.asLong());
@@ -160,6 +169,7 @@ public final class Town {
         ListTag list = new ListTag();
         for (Building b : buildings) list.add(b.save());
         t.put("Buildings", list);
+        Orders.save(this, t);
         return t;
     }
 
@@ -182,6 +192,7 @@ public final class Town {
             Building b = Building.load(Nbt.at(list, i));
             if (b != null) town.buildings.add(b);
         }
+        Orders.load(town, t);
         return town;
     }
 }

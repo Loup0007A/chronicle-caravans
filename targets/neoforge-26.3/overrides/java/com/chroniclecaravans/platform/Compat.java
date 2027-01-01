@@ -111,6 +111,11 @@ public final class Compat {
         return ItemStack.isSameItemSameComponents(a, b);
     }
 
+    /** The time of day (0 = morning), days included. */
+    public static long dayTime(net.minecraft.server.level.ServerLevel level) {
+        return level.getOverworldClockTime();
+    }
+
     public static boolean isNight(Level level) {
         return level.isDarkOutside();
     }

@@ -66,7 +66,8 @@ public final class Trading {
         return true;
     }
 
-    private static void take(Container inv, Item item, int n) {
+    /** Takes {@code n} undamaged {@code item} from the hotbar and the main inventory (check {@link #count} first). */
+    public static void take(Container inv, Item item, int n) {
         for (int i = 0; i < Math.min(PLAYER_SLOTS, inv.getContainerSize()) && n > 0; i++) {
             ItemStack s = inv.getItem(i);
             if (s.is(item) && !s.isDamaged()) {

@@ -3,6 +3,7 @@ package com.chroniclecaravans.menu;
 import com.chroniclecaravans.CCConfig;
 import com.chroniclecaravans.ChronicleCaravans;
 import com.chroniclecaravans.item.PlotStakeItem;
+import com.chroniclecaravans.world.Orders;
 import com.chroniclecaravans.platform.Compat;
 import com.chroniclecaravans.world.Buildings;
 import com.chroniclecaravans.world.CaravanData;
@@ -34,11 +35,15 @@ public class TownMenu extends AbstractContainerMenu {
     public static final int MATERIALS = Buildings.Material.values().length, BUILDINGS = 14;
     public static final int D_LEVEL = 0, D_PROSPERITY = 1, D_NEXT = 2, D_TREASURY = 3, D_RESIDENTS = 4, D_FLAGS = 5, D_SITE = 6,
             D_GOT = 7, D_NEED = D_GOT + MATERIALS, D_COUNT = D_NEED + MATERIALS, D_BUILDINGS = D_COUNT + 1, D_STALLS = D_BUILDINGS + BUILDINGS,
-            D_TIER = D_STALLS + 1, D_CAPACITY = D_TIER + 1, DATA = D_CAPACITY + 1;
+            D_TIER = D_STALLS + 1, D_CAPACITY = D_TIER + 1,
+            D_ORDERS = D_CAPACITY + 1, D_ORDER_NEED = D_ORDERS + 1, D_ORDER_GOT = D_ORDER_NEED + Orders.MAX, D_ORDER_REWARD = D_ORDER_GOT + Orders.MAX,
+            D_ORDER_DONE = D_ORDER_REWARD + Orders.MAX, D_ORDER_MINUTES = D_ORDER_DONE + 1, D_ORDER_HAVE = D_ORDER_MINUTES + 1,
+            DATA = D_ORDER_HAVE + Orders.MAX;
     public static final int FLAG_OWNER = 1, FLAG_SUPPLY = 2, FLAG_WATCH = 4, FLAG_WAREHOUSE = 8, FLAG_INN = 16, FLAG_STABLE = 32;
-    public static final int S_NAME = 0, S_FOUNDER = 1, DISPLAY = 2;
+    /** Display slots: the stop's name, its founder, the ordered items, and who filled each order. */
+    public static final int S_NAME = 0, S_FOUNDER = 1, S_ORDER = 2, S_ORDER_BY = S_ORDER + Orders.MAX, DISPLAY = S_ORDER_BY + Orders.MAX;
     /** Buttons; B_SELECT + k shows building k in the works card (again: back to the works under way). */
-    public static final int B_DELIVER = 0, B_SUPPLY = 1, B_WITHDRAW = 2, B_SKIP = 3, B_STAKE = 4, B_SELECT = 16;
+    public static final int B_DELIVER = 0, B_SUPPLY = 1, B_WITHDRAW = 2, B_SKIP = 3, B_STAKE = 4, B_ORDER = 8, B_SELECT = 16;
 
     private final SimpleContainer display = new SimpleContainer(DISPLAY);
     private final ContainerData data = new SimpleContainerData(DATA);
@@ -144,6 +149,46 @@ public class TownMenu extends AbstractContainerMenu {
         ItemStack founder = new ItemStack(Items.PAPER);
         Compat.setName(founder, Component.literal(stop.ownerName.isEmpty() ? "?" : stop.ownerName));
         setIfChanged(S_FOUNDER, founder);
+        // The mayor's orders
+        Orders.refresh(level, t);
+        int orders = Math.min(Orders.MAX, t.orders.size()), done = 0;
+        data.set(D_ORDERS, orders);
+        for (int k = 0; k < Orders.MAX; k++) {
+            Orders.Order o = k < orders ? t.orders.get(k) : null;
+            data.set(D_ORDER_NEED + k, o == null ? 0 : o.count);
+            data.set(D_ORDER_GOT + k, o == null ? 0 : Math.min(o.count, o.got));
+            data.set(D_ORDER_REWARD + k, o == null ? 0 : o.reward);
+            data.set(D_ORDER_HAVE + k, o == null ? 0 : Math.min(32000, com.chroniclecaravans.Trading.count(player.getInventory(), o.item)));
+            if (o != null && o.done()) done |= 1 << k;
+            setIfChanged(S_ORDER + k, o == null ? ItemStack.EMPTY : new ItemStack(o.item));
+            ItemStack by = ItemStack.EMPTY;
+            if (o != null && o.done()) {
+                by = new ItemStack(Items.PAPER);
+                Compat.setName(by, Component.literal(o.by.isEmpty() ? "?" : o.by));
+            }
+            setIfChanged(S_ORDER_BY + k, by);
+        }
+        data.set(D_ORDER_DONE, done);
+        data.set(D_ORDER_MINUTES, Orders.minutesLeft(level));
+    }
+
+    // ---------------------------------------------------------------- orders, client side
+
+    public int orders() {
+        return data.get(D_ORDERS);
+    }
+
+    public ItemStack orderItem(int k) {
+        return display.getItem(S_ORDER + k);
+    }
+
+    public String orderBy(int k) {
+        ItemStack s = display.getItem(S_ORDER_BY + k);
+        return s.isEmpty() ? "" : s.getHoverName().getString();
+    }
+
+    public boolean orderDone(int k) {
+        return ((data.get(D_ORDER_DONE) >> k) & 1) != 0;
     }
 
     /** The building the works card shows: the one picked in the list, else the works under way. */
@@ -156,8 +201,11 @@ public class TownMenu extends AbstractContainerMenu {
         return ((data.get(D_BUILDINGS + k) >> 13) & 1) != 0;
     }
 
+    /** The milestone's owner (a milestone nobody owns: only operators), or a player in creative. */
     private boolean owner(CaravanData.Stop stop) {
-        return stop.owner == null || stop.owner.equals(player.getUUID()) || player.getAbilities().instabuild;
+        if (player.getAbilities().instabuild) return true;
+        if (stop.owner == null) return player instanceof ServerPlayer sp && Compat.isOp(sp);
+        return stop.owner.equals(player.getUUID());
     }
 
     private void setIfChanged(int slot, ItemStack stack) {
@@ -188,6 +236,24 @@ public class TownMenu extends AbstractContainerMenu {
             selected = selected == k || k >= t.buildings.size() ? -1 : k;
             Town.Building b = shown(t);
             if (b != null) Towns.outline(level, b);
+            update();
+            return true;
+        }
+        if (id >= B_ORDER && id < B_ORDER + Orders.MAX) {
+            int taken = Orders.fill(level, t, id - B_ORDER, sp.getInventory(), e -> {
+                if (!sp.getInventory().add(e)) net.minecraft.world.level.block.Block.popResource(level, sp.blockPosition(), e);
+            }, sp);
+            if (taken > 0) {
+                Orders.Order o = t.orders.get(id - B_ORDER);
+                if (!o.done()) {
+                    Component msg = Component.translatable("msg.chroniclecaravans.order_part", taken, new ItemStack(o.item).getHoverName(), o.count - o.got)
+                            .withStyle(ChatFormatting.YELLOW);
+                    sp.displayClientMessage(msg, true);
+                }
+                level.playSound(null, sp.blockPosition(), o.done() ? SoundEvents.VILLAGER_CELEBRATE : SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.8F, 1.0F);
+            } else {
+                level.playSound(null, sp.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.6F, 1.0F);
+            }
             update();
             return true;
         }

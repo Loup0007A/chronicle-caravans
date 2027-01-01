@@ -118,6 +118,16 @@ public final class CCConfig {
     public static final ModConfigSpec.IntValue TOWN_RADIUS = B
             .comment("How far from its milestone a town lays out its plots, in blocks.")
             .defineInRange("townRadius", 48, 16, 128);
+    public static final ModConfigSpec.BooleanValue TOWN_ORDERS = B
+            .comment("Every morning, each town's mayor posts orders (goods wanted, paid in emeralds).")
+            .define("townOrders", true);
+    public static final ModConfigSpec.BooleanValue PROTECT_MILESTONES = B
+            .comment("Only a milestone's owner (or an operator, or a player in creative) can break it.")
+            .define("protectMilestones", true);
+    public static final ModConfigSpec.BooleanValue TOWN_STAKE_CLEARS = B
+            .comment("On a plot marked with a plot stake, the builders take down what stands in the way (never containers).",
+                    "Turn it off on servers where players build next to each other's towns.")
+            .define("townStakeClears", true);
     public static final ModConfigSpec.ConfigValue<String> TOWN_DISABLED = B
             .comment("Buildings the towns never build, separated by commas (town_hall, stall, house, well, warehouse, inn, stable,",
                     "watchtower). They count as built for the town's growth but bring nothing. Owners can also skip a building in the town's ledger.")

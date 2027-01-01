@@ -81,7 +81,7 @@ public class DockMenu extends AbstractContainerMenu {
         info.setItem(0, tag);
         CaravanData.Stop here = Logistics.stopOf(level, be.getBlockPos());
         info.setItem(1, here == null ? ItemStack.EMPTY : named(here));
-        CaravanData.Stop dest = be.outgoing() ? Logistics.byAddress(cd, be.address()) : null;
+        CaravanData.Stop dest = be.outgoing() ? Logistics.byAddress(cd, be.address(), be.owner()) : null;
         info.setItem(2, dest == null ? ItemStack.EMPTY : named(dest));
         int hops = here == null || dest == null ? -1 : Logistics.hops(cd, here.pos, dest.pos);
         data.set(D_STATUS, be.status());

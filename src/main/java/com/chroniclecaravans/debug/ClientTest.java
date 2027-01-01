@@ -183,11 +183,14 @@ public final class ClientTest {
                 ChronicleCaravans.LOG.info("[CLIENTTEST] town ledger open: level {}, {} buildings, site {}", level, count, ts.getMenu().get(TownMenu.D_SITE));
                 if (level < 1 || count < 2) uiProblem = "FAIL the town ledger shows level " + level + " with " + count + " buildings";
             }
-            if (townTicks == 24) {
-                shot(mc, "town_1");
+            if (townTicks == 24) shot(mc, "town_1");
+            // The mayor's orders
+            if (townTicks == 28) ts.setTab(TownScreen.ORDERS);
+            if (townTicks == 40) {
+                shot(mc, "town_2");
                 townShown = true;
             }
-            if (townTicks == 34) ts.onClose();
+            if (townTicks == 48) ts.onClose();
         }
         if ((townShown && mc.screen == null) || t > last + 2400) {
             String why = !seenMaster ? "FAIL the caravan master was never rendered"

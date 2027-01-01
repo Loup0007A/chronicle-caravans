@@ -6,6 +6,7 @@ import com.chroniclecaravans.platform.Compat;
 import com.chroniclecaravans.platform.Nbt;
 import com.chroniclecaravans.world.CaravanData;
 import com.chroniclecaravans.world.Town;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -93,7 +94,14 @@ public class TownMayor extends PathfinderMob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!level().isClientSide && player instanceof ServerPlayer sp) TownMenu.open(sp, town);
+        if (!level().isClientSide && player instanceof ServerPlayer sp) {
+            if (com.chroniclecaravans.world.Towns.at(sp.serverLevel(), town) == null) {
+                Component msg = Component.translatable("msg.chroniclecaravans.town_asleep").withStyle(ChatFormatting.GRAY);
+                sp.displayClientMessage(msg, true);
+            } else {
+                TownMenu.open(sp, town);
+            }
+        }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 

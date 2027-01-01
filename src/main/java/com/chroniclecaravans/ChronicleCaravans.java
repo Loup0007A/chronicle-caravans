@@ -68,8 +68,9 @@ public class ChronicleCaravans {
     private static BlockBehaviour.Properties milestoneProps() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE)
-                .strength(2.0F, 6.0F)
+                .strength(2.0F, 1200.0F)
                 .requiresCorrectToolForDrops()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
                 .sound(SoundType.STONE)
                 .lightLevel(s -> 12)
                 .pushReaction(PushReaction.BLOCK)

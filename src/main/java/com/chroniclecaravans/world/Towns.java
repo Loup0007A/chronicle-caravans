@@ -34,6 +34,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
@@ -84,8 +85,10 @@ public final class Towns {
     /** The founded town at a milestone, or null. */
     public static Town at(ServerLevel level, BlockPos stop) {
         if (stop == null || !CCConfig.TOWNS.get()) return null;
-        Town t = CaravanData.get(level).town(stop);
-        return t != null && t.level > 0 ? t : null;
+        CaravanData data = CaravanData.get(level);
+        Town t = data.town(stop);
+        // A town whose milestone was taken down sleeps until a milestone stands there again
+        return t != null && t.level > 0 && data.stop(stop) != null ? t : null;
     }
 
     public static int levelOf(ServerLevel level, BlockPos stop) {
@@ -109,8 +112,9 @@ public final class Towns {
     /** Within sight of a town's watchtower: bandits stay away. */
     public static boolean safe(ServerLevel level, BlockPos pos) {
         if (!CCConfig.TOWNS.get()) return false;
-        for (Town t : CaravanData.get(level).towns()) {
-            if (t.level <= 0 || t.count(Type.WATCHTOWER, true) == 0) continue;
+        CaravanData data = CaravanData.get(level);
+        for (Town t : data.towns()) {
+            if (t.level <= 0 || t.count(Type.WATCHTOWER, true) == 0 || data.stop(t.pos) == null) continue;
             if (t.pos.distSqr(pos) < (double) WATCH_RANGE * WATCH_RANGE) return true;
         }
         return false;
@@ -125,7 +129,8 @@ public final class Towns {
     public static int extraRoom(ServerLevel level) {
         if (!CCConfig.TOWNS.get()) return 0;
         int n = 0;
-        for (Town t : CaravanData.get(level).towns()) n += t.level;
+        CaravanData data = CaravanData.get(level);
+        for (Town t : data.towns()) if (data.stop(t.pos) != null) n += t.level;
         return Math.min(n, 12);
     }
 
@@ -135,6 +140,25 @@ public final class Towns {
     }
 
     // ---------------------------------------------------------------- prosperity and dues
+
+    /**
+     * A town's milestone is taken down: the treasury falls out as emeralds, and the town sleeps (buildings, level and
+     * plans kept) until a milestone stands on that very spot again.
+     */
+    public static void milestoneGone(ServerLevel level, BlockPos pos) {
+        Town t = CaravanData.get(level).town(pos);
+        if (t == null || t.level <= 0) return;
+        int left = t.treasury;
+        t.treasury = 0;
+        while (left > 0) {
+            ItemStack e = new ItemStack(Items.EMERALD, Math.min(64, left));
+            left -= e.getCount();
+            Block.popResource(level, pos, e);
+        }
+        CaravanData.get(level).setDirty();
+        Component msg = Component.translatable("msg.chroniclecaravans.town_sleeps").withStyle(ChatFormatting.GRAY);
+        tell(level, t, msg, 48);
+    }
 
     /** Trade at a milestone makes it prosper (and may found a town). */
     public static void prosper(ServerLevel level, BlockPos stop, int amount) {
@@ -176,6 +200,7 @@ public final class Towns {
             int n = Math.min(b.missing(mat), batch - brought);
             if (n <= 0) continue;
             b.got[mat.ordinal()] += n;
+            b.bought[mat.ordinal()] += n;
             brought += n;
         }
         if (brought == 0) return 0;
@@ -253,6 +278,8 @@ public final class Towns {
         // A town with all its works done grows when it is prosperous enough
         if (t.level < MAX_LEVEL && t.allDone() && t.prosperity >= threshold(t.level + 1)) levelUp(level, data, t, stop);
         if (now % 200 == 0) keepMayor(level, data, t, now);
+        // A new morning: the mayor's new orders
+        Orders.refresh(level, t);
     }
 
     /** A prosperous relay becomes a hamlet. */
@@ -507,15 +534,22 @@ public final class Towns {
         }
         if (b.state != Town.WAITING) return false;
         if (b.crate != null) removeCrate(level, b);
+        int bought = 0;
         for (Material m : Material.values()) {
-            int n = Math.min(b.got[m.ordinal()], b.type.need(m));
+            // What the caravans brought was paid by the treasury: it goes back there, never into a pocket
+            int had = Math.min(b.got[m.ordinal()], b.type.need(m));
+            int fromCaravans = Math.min(had, b.bought[m.ordinal()]);
+            bought += fromCaravans;
+            int n = had - fromCaravans;
             b.got[m.ordinal()] = 0;
+            b.bought[m.ordinal()] = 0;
             while (n > 0) {
                 ItemStack back = new ItemStack(m.icon, Math.min(64, n));
                 n -= back.getCount();
                 if (to == null || !to.getInventory().add(back)) Block.popResource(level, to == null ? t.pos.above() : to.blockPosition(), back);
             }
         }
+        t.treasury += bought / ITEMS_PER_EMERALD;
         b.state = Town.SKIPPED;
         b.origin = null;
         b.forced = false;
@@ -635,7 +669,7 @@ public final class Towns {
      */
     static boolean apply(ServerLevel level, Town.Building b, Op op) {
         BlockState here = level.getBlockState(op.pos());
-        if (b.forced && !here.isAir() && !natural(here) && inside(b, op.pos()) && op.kind() != Buildings.FILL
+        if (b.forced && CCConfig.TOWN_STAKE_CLEARS.get() && !here.isAir() && !natural(here) && inside(b, op.pos()) && op.kind() != Buildings.FILL
                 && level.getBlockEntity(op.pos()) == null && here.getDestroySpeed(level, op.pos()) >= 0) {
             // The owner marked this plot: take down what stands in the way, its drops at the door
             BlockPos door = Buildings.door(b.type, b.rot, b.origin);

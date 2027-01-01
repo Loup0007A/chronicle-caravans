@@ -45,6 +45,9 @@ Every village bell is a caravan stop: caravans travel between villages **on thei
 - **Inns**: put up an **Inn Sign** near a bed. At nightfall caravans come to your inn: the master **parks his train off the road** (or at a hitching post), walks in and **sleeps in a bed**, safe from bandits. In the morning he walks back to his train and pays you.
 - **Relays**: use a **Relay Charter** on a milestone to upgrade it, up to tier 4. Place a **Hitching Post** around it for each extra caravan: when the main spot is taken, the next caravan parks its train at a post, ties its llama and walks to the milestone. A tier 4 relay hosts four caravans at once, and they come much more often. The milestone grows a gold collar and guild pennants. A prosperous relay becomes a **merchant town**.
 
+### ✦ A merchant's ledger, finely drawn
+Every screen is drawn at twice the resolution: wood and brass frame, stitched leather tabs, wax seals, medallions, a compass rose and hand-drawn icons.
+
 ### ✦ Merchant towns
 Trade makes a place grow. Every caravan halt, every deal and every parcel makes a milestone **prosper**, and a prosperous relay is founded as a **Hamlet** — then grows into a **Market Village**, a **Town** and a **Trade City**.
 - Each level marks out **building plots** around the milestone, facing it, on natural ground only (never over your roads or builds), with a barrel on each.
@@ -54,6 +57,8 @@ Trade makes a place grow. Every caravan halt, every deal and every parcel makes 
 - Oak, spruce or sandstone: the buildings follow the climate.
 - **Your town, your plan** (2.1): mark a plot yourself with a **Plot Stake** from the ledger (the builders clear the spot for you, never touching containers), or **skip** the buildings you don't need, the mayor's hall, the houses or the watchtower if your villager mods already have them. Server owners can leave buildings out for every town in the config.
 - A milestone placed by a village bell becomes the **village's stop**: no more caravans bouncing between the two.
+- **The mayor's orders** (2.2): every morning the mayor asks for a few goods, mostly what foreign caravans sell. Bring them for emeralds and prosperity, a part at a time if need be.
+- Only a milestone's owner can break it, and a town whose milestone is taken down sleeps until a milestone stands there again.
 
 ### ✦ A living world
 - **Supply and demand**: sell a lot of one good and the caravans pay less for it, buy a lot and prices rise; the market calms down day after day. Every region has its **news of the day**: a shortage paid 50% more, a surplus sold 25% cheaper.

@@ -203,7 +203,8 @@ public final class SelfTest {
             if (tick == 2250) townLevel(level, 2);
             if (tick == 2280) townLevel(level, 3);
             if (tick == 2310) townLevel(level, 4);
-            if (tick == 2340) {
+            if (tick == 2325) cargoSaved(level);
+            if (tick == 2345) {
                 log("RESULT: " + (failures.isEmpty() ? "OK" : "FAIL " + failures));
                 log("READY");
             }
@@ -932,7 +933,7 @@ public final class SelfTest {
         bag.setItem(0, new ItemStack(Items.SPRUCE_PLANKS, 64));
         bag.setItem(1, new ItemStack(Items.BIRCH_LOG, 32));
         bag.setItem(2, new ItemStack(Items.COBBLESTONE, 64));
-        bag.setItem(3, new ItemStack(Items.GLASS_PANE, 16));
+        bag.setItem(3, new ItemStack(Items.GLASS, 16));
         bag.setItem(4, new ItemStack(Items.IRON_INGOT, 8));
         bag.setItem(5, new ItemStack(Items.DIRT, 10));
         int need = 0;
@@ -1053,8 +1054,104 @@ public final class SelfTest {
                 check(Towns.stalls(level, townPos) == 2 && t.count(Buildings.Type.WATCHTOWER, true) == 1, "the watchtower stands");
                 long houses = t.count(Buildings.Type.HOUSE, true);
                 check(houses == 3 && t.villagers == 6, "three houses (one skipped), six villagers");
+                townOrders(level, t);
+                townSleeps(level, t);
             }
         }
+    }
+
+    /** The mayor's orders of the day: one per level (three at most), paid once filled, a part at a time if need be. */
+    private static void townOrders(ServerLevel level, Town t) {
+        com.chroniclecaravans.world.Orders.refresh(level, t);
+        log("orders: " + t.orders.size() + (t.orders.isEmpty() ? "" : ", first " + t.orders.get(0).count + " x " + t.orders.get(0).item + " for " + t.orders.get(0).reward));
+        check(t.orders.size() == com.chroniclecaravans.world.Orders.MAX, "the trade city's mayor posts three orders");
+        if (t.orders.size() < 2) return;
+        long day = t.ordersDay;
+        com.chroniclecaravans.world.Orders.Order first = t.orders.get(0);
+        com.chroniclecaravans.world.Orders.refresh(level, t);
+        check(t.ordersDay == day && t.orders.get(0) == first, "the orders stay the same all day");
+        SimpleContainer bag = new SimpleContainer(36);
+        bag.setItem(0, new ItemStack(first.item, Math.min(64, first.count)));
+        if (first.count > 64) bag.setItem(1, new ItemStack(first.item, first.count - 64));
+        bag.setItem(2, new ItemStack(Items.DIRT, 5));
+        List<ItemStack> paid = new ArrayList<>();
+        int prosperity = t.prosperity;
+        int taken = com.chroniclecaravans.world.Orders.fill(level, t, 0, bag, paid::add, null);
+        int emeralds = 0;
+        for (ItemStack e : paid) if (e.is(Items.EMERALD)) emeralds += e.getCount();
+        check(taken == first.count && first.done() && emeralds == first.reward, "an order filled is paid in emeralds");
+        check(t.prosperity == prosperity + com.chroniclecaravans.world.Orders.PROSPERITY, "and the town prospers");
+        check(com.chroniclecaravans.world.Orders.fill(level, t, 0, bag, paid::add, null) == 0 && bag.getItem(2).getCount() == 5, "never twice, nor with other goods");
+        com.chroniclecaravans.world.Orders.Order second = t.orders.get(1);
+        SimpleContainer some = new SimpleContainer(36);
+        some.setItem(0, new ItemStack(second.item, 1));
+        paid.clear();
+        check(com.chroniclecaravans.world.Orders.fill(level, t, 1, some, paid::add, null) == 1 && second.got == 1 && !second.done() && paid.isEmpty(),
+                "an order can be filled a part at a time (paid at the end)");
+        CompoundTag saved = t.save();
+        Town copy = Town.load(saved);
+        check(copy.orders.size() == t.orders.size() && copy.orders.get(1).got == 1 && copy.ordersDay == day, "the orders are saved");
+    }
+
+    /** The town's milestone is taken down: the treasury falls out, the town sleeps, a milestone set back wakes it. */
+    private static void townSleeps(ServerLevel level, Town t) {
+        CaravanData data = CaravanData.get(level);
+        t.treasury = 10;
+        CaravanData.Stop old = data.stop(townPos);
+        int tier = old == null ? 2 : old.tier;
+        Towns.milestoneGone(level, townPos);
+        data.removeStopAndRoutes(townPos);
+        int emeralds = 0;
+        for (net.minecraft.world.entity.item.ItemEntity it : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(townPos).inflate(3))) {
+            if (it.getItem().is(Items.EMERALD)) {
+                emeralds += it.getItem().getCount();
+                it.discard();
+            }
+        }
+        check(emeralds == 10 && t.treasury == 0, "a town's milestone taken down: its treasury falls out");
+        check(Towns.at(level, townPos) == null && data.town(townPos) == t && t.level == 4, "the town sleeps, its buildings and level kept");
+        check(Towns.extraRoom(level) == 0 && !Towns.safe(level, townPos), "a sleeping town brings nothing");
+        CaravanData.Stop back = data.addStop(townPos, null, "SelfTest", "Brightwater", Long.MAX_VALUE / 4);
+        back.tier = tier;
+        check(Towns.at(level, townPos) == t, "a milestone set back on the spot wakes it up");
+        // Names are dock addresses: never two stops with the same one
+        check(data.nameTaken("brightwater", BlockPos.ZERO) && "Brightwater 2".equals(data.uniqueName("Brightwater", BlockPos.ZERO))
+                && "Brightwater".equals(data.uniqueName("Brightwater", townPos)), "no two stops share a name");
+        // Milestones hold against explosions and pistons; glass panes are not glass blocks
+        BlockState ms = ChronicleCaravans.MILESTONE.get().defaultBlockState();
+        check(ms.getPistonPushReaction() == net.minecraft.world.level.material.PushReaction.BLOCK && ms.getBlock().getExplosionResistance() >= 1200F,
+                "milestones hold against explosions and pistons");
+        check(!Buildings.Material.GLASS.accepts(new ItemStack(Items.GLASS_PANE)) && Buildings.Material.GLASS.accepts(new ItemStack(Items.TINTED_GLASS)),
+                "glass panes are not glass blocks");
+    }
+
+    /** A caravan lost with parcels aboard: the guild keeps them at the closest stop (nobody loots them). */
+    private static void cargoSaved(ServerLevel level) {
+        CaravanData data = CaravanData.get(level);
+        BlockPos at = CaravanSpawner.findGround(level, stop.offset(6, 0, 24), 0, 4, level.getRandom());
+        if (at == null) at = stop.offset(6, 0, 24);
+        CaravanMaster m = CaravanSpawner.spawnCaravanAt(level, at, null, Region.DUNES);
+        if (m == null) {
+            check(false, "a test caravan for the cargo");
+            return;
+        }
+        CaravanData.Stop near = data.nearestStop(m.blockPosition(), Double.MAX_VALUE / 4, null);
+        Parcel p = Parcel.of(level, List.of(new ItemStack(Items.DIAMOND, 3)), stop, stop, null, "SelfTest", false);
+        m.cargo().add(p);
+        m.die(level.damageSources().generic());
+        m.discard();
+        for (net.minecraft.world.entity.animal.horse.TraderLlama l : level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.TraderLlama.class,
+                new net.minecraft.world.phys.AABB(at).inflate(16), l -> !l.isNoAi())) {
+            l.discard();
+        }
+        boolean looted = false;
+        for (net.minecraft.world.entity.item.ItemEntity it : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(at).inflate(8))) {
+            if (Logistics.isParcel(it.getItem())) looted = true;
+        }
+        List<Parcel> depot = near == null ? null : data.depots().get(near.pos);
+        check(!looted && depot != null && depot.remove(p), "a lost caravan's parcels wait at the closest stop, nobody loots them");
     }
 
     /** The owner skips a house; the config skipped the well. */
@@ -1070,10 +1167,14 @@ public final class SelfTest {
             return;
         }
         BlockPos crate = house.crate;
-        house.got[0] = 5;
+        // 20 planks given: 16 brought by caravans (the treasury paid them), 4 by hand
+        house.got[0] = 20;
+        house.bought[0] = 16;
+        int treasury = t.treasury;
         check(Towns.toggleSkip(level, t, house, null) && house.state == Town.SKIPPED && !house.planned(), "the owner skips a building");
         check(crate == null || !level.getBlockState(crate).is(Blocks.BARREL), "its barrel goes");
-        check(house.got[0] == 0, "its materials are given back");
+        check(house.got[0] == 0 && house.bought[0] == 0, "its materials are given back");
+        check(t.treasury == treasury + 16 / Towns.ITEMS_PER_EMERALD, "what the caravans brought goes back to the treasury, never into a pocket");
         check(well == null || !Towns.toggleSkip(level, t, well, null), "a building the config leaves out stays skipped");
         CCConfig.TOWN_DISABLED.set("");
     }
@@ -1179,6 +1280,16 @@ public final class SelfTest {
     private static void scene(ServerLevel level, int t) {
         if (viewer == null || viewer.hasDisconnected()) return;
         if (t == 10) recipeUnlock(level);
+        if (t == 12) {
+            // Only its owner (or an operator, or creative) breaks a milestone
+            CaravanData data = CaravanData.get(level);
+            BlockPos other = stop.offset(-30, 0, 30);
+            data.addStop(other, java.util.UUID.randomUUID(), "Someone", "", Long.MAX_VALUE / 4);
+            boolean trusted = Compat.isOp(viewer) || viewer.getAbilities().instabuild;
+            check(trusted || !MilestoneBlock.mayBreak(level, other, viewer), "a player cannot break someone else's milestone");
+            check(MilestoneBlock.mayBreak(level, stop, viewer), "a milestone nobody owns can be broken");
+            data.removeStop(other);
+        }
         if (t == 60) {
             for (CaravanMaster m : CaravanSpawner.caravans(level)) m.vanish(level);
             command(level, "time set 1000");

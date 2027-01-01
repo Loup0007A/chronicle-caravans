@@ -1685,8 +1685,15 @@ public class CaravanMaster extends WanderingTrader {
             breakTrain(level);
             removeCampfire(level);
             releaseKnot(level);
-            // The cargo falls on the road
-            Logistics.spill(level, blockPosition(), cargo);
+            // The guild recovers the cargo: the parcels wait at the closest stop for another caravan (no looting them)
+            if (!cargo.isEmpty()) {
+                CaravanData.Stop near = CaravanData.get(level).nearestStop(blockPosition(), Double.MAX_VALUE / 4, null);
+                Logistics.store(level, blockPosition(), cargo);
+                if (near != null) {
+                    announce(level, Component.translatable("msg.chroniclecaravans.cargo_saved", region.caravanName().withStyle(region.color), near.displayName())
+                            .withStyle(ChatFormatting.GRAY), null);
+                }
+            }
             CaravanData.get(level).forget(getUUID());
             announce(level, Component.translatable("msg.chroniclecaravans.lost", region.caravanName().withStyle(region.color)).withStyle(ChatFormatting.DARK_RED), null);
             if (source.getEntity() instanceof ServerPlayer p && !p.isCreative()) {

@@ -73,7 +73,8 @@ public class PlotStakeItem extends Item {
             return InteractionResult.FAIL;
         }
         CaravanData.Stop stop = CaravanData.get(level).stop(town[0].pos);
-        if (stop != null && stop.owner != null && !stop.owner.equals(p.getUUID()) && !p.getAbilities().instabuild) {
+        boolean mayMark = p.getAbilities().instabuild || (stop != null && (stop.owner == null ? Compat.isOp(p) : stop.owner.equals(p.getUUID())));
+        if (!mayMark) {
             Component msg = Component.translatable("gui.chroniclecaravans.town.owner_only").withStyle(ChatFormatting.RED);
             p.displayClientMessage(msg, true);
             return InteractionResult.FAIL;

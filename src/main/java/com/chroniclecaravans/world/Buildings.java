@@ -45,7 +45,9 @@ public final class Buildings {
                 case LOGS -> s.is(ItemTags.LOGS);
                 case STONE -> s.is(Items.COBBLESTONE) || s.is(Items.STONE) || s.is(Items.STONE_BRICKS) || s.is(Items.COBBLED_DEEPSLATE)
                         || s.is(Items.SANDSTONE);
-                case GLASS -> s.is(Items.GLASS) || s.is(Items.GLASS_PANE);
+                // Glass blocks of any colour (not panes: sixteen of them from six glass would be a bargain)
+                case GLASS -> s.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock().defaultBlockState().is(net.minecraft.tags.BlockTags.IMPERMEABLE)
+                        && !s.is(Items.BARRIER);
                 case WOOL -> s.is(ItemTags.WOOL);
                 case IRON -> s.is(Items.IRON_INGOT);
             };

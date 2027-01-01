@@ -6,6 +6,7 @@ import java.util.List;
 import com.chroniclecaravans.entity.TownMayor;
 import com.chroniclecaravans.menu.TownMenu;
 import com.chroniclecaravans.world.Buildings;
+import com.chroniclecaravans.world.Orders;
 import com.chroniclecaravans.world.Town;
 import com.chroniclecaravans.world.Towns;
 import net.minecraft.ChatFormatting;
@@ -27,8 +28,12 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
     private static final int TREASURY_X = 106;
     private static final String[] NUMERALS = {"", "I", "II", "III", "IV"};
 
+    /** The two pages of the ledger: the town (works and buildings), and the mayor's orders. */
+    public static final int TOWN = 0, ORDERS = 1;
+    private static final String[] TABS = {"gui.chroniclecaravans.town.tab.town", "gui.chroniclecaravans.town.tab.orders"};
+
     private final TownMenu menu;
-    private int x0, y0;
+    private int x0, y0, tab;
 
     public TownScreen(TownMenu menu, Inventory inv, Component title) {
         super(title);
@@ -44,7 +49,24 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
     protected void init() {
         super.init();
         x0 = (width - W) / 2;
-        y0 = (height - H) / 2;
+        y0 = (height - H) / 2 + 9;
+    }
+
+    public void setTab(int tab) {
+        this.tab = Math.max(0, Math.min(TABS.length - 1, tab));
+    }
+
+    private static final int TAB_W = 110;
+
+    private Component tabLabel(int i) {
+        Component c = Component.translatable(TABS[i]);
+        // The orders still open, in the tab's label
+        if (i == ORDERS) {
+            int open = 0;
+            for (int k = 0; k < menu.orders(); k++) if (!menu.orderDone(k)) open++;
+            if (open > 0) c = Component.translatable("gui.chroniclecaravans.town.tab.orders_open", open);
+        }
+        return c;
     }
 
     @Override
@@ -99,14 +121,26 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
 
     @Override
     protected void draw(GuiGraphics g, int mx, int my, float pt) {
+        // Inactive tab behind the frame, the active one over it
+        for (int i = 0; i < TABS.length; i++) {
+            if (i == tab) continue;
+            int tx = x0 + 14 + i * TAB_W;
+            UiKit.tab(g, font, tx, y0 - 18, TAB_W - 2, tabLabel(i), false, in(mx, my, tx, y0 - 18, TAB_W - 2, 18));
+        }
         UiKit.panel(g, x0, y0, W, H);
+        UiKit.tab(g, font, x0 + 14 + tab * TAB_W, y0 - 18, TAB_W - 2, tabLabel(tab), true, false);
         List<Component> tip = header(g, mx, my);
         UiKit.separator(g, x0 + 14, y0 + 63, W - 28);
         int cy = y0 + 68;
-        List<Component> t2 = works(g, cy, mx, my);
-        if (t2 != null) tip = t2;
-        List<Component> t3 = buildings(g, cy, mx, my);
-        if (t3 != null) tip = t3;
+        if (tab == ORDERS) {
+            List<Component> t2 = orders(g, cy, mx, my);
+            if (t2 != null) tip = t2;
+        } else {
+            List<Component> t2 = works(g, cy, mx, my);
+            if (t2 != null) tip = t2;
+            List<Component> t3 = buildings(g, cy, mx, my);
+            if (t3 != null) tip = t3;
+        }
         footer(g);
         if (tip != null && !tip.isEmpty()) tooltip(g, tip, mx, my);
     }
@@ -209,7 +243,7 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
         int lx = x0 + 14, bh = H - 96;
         List<Component> tip = null;
         UiKit.card(g, lx, cy, LW, bh, UiKit.CARD);
-        cardTitle(g, UiKit.I_ROAD, Component.translatable("gui.chroniclecaravans.town.works"), lx + 6, cy + 6);
+        cardTitle(g, UiKit.I_HAMMER, Component.translatable("gui.chroniclecaravans.town.works"), lx + 6, cy + 6);
         int site = menu.get(TownMenu.D_SITE) - 1;
         if (site < 0) {
             int next = menu.get(TownMenu.D_NEXT);
@@ -266,13 +300,13 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
         int rx = x0 + 14 + LW + 6, rw = W - 28 - LW - 6, bh = H - 96;
         List<Component> tip = null;
         UiKit.card(g, rx, cy, rw, bh, UiKit.CARD);
-        cardTitle(g, UiKit.I_STAR, Component.translatable("gui.chroniclecaravans.town.buildings"), rx + 6, cy + 6);
+        cardTitle(g, UiKit.I_HOUSE, Component.translatable("gui.chroniclecaravans.town.buildings"), rx + 6, cy + 6);
         int n = menu.get(TownMenu.D_COUNT), shown = menu.get(TownMenu.D_SITE) - 1;
         int y = cy + 20;
         for (int k = 0; k < n && y <= cy + bh - 10; k++) {
             int state = menu.buildingState(k);
             if (k == shown) g.fill(rx + 3, y - 2, rx + rw - 3, y + 8, 0x33A0702A);
-            int icon = state == Town.DONE ? UiKit.I_CHECK : state == Town.BUILDING ? UiKit.I_ROAD : state == Town.SKIPPED ? UiKit.I_CROSS : UiKit.I_CLOCK;
+            int icon = state == Town.DONE ? UiKit.I_CHECK : state == Town.BUILDING ? UiKit.I_HAMMER : state == Town.SKIPPED ? UiKit.I_CROSS : UiKit.I_CLOCK;
             UiKit.icon(g, icon, rx + 6, y - 1);
             String name = building(menu.buildingType(k)).getString();
             if (state == Town.WAITING || state == Town.BUILDING) name += " " + menu.buildingPercent(k) + "%";
@@ -288,8 +322,60 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
         return tip;
     }
 
+    /** The mayor's orders: what the town wants today, what it pays, and a button to hand it over. */
+    private List<Component> orders(GuiGraphics g, int cy, int mx, int my) {
+        List<Component> tip = null;
+        int n = menu.orders(), lx = x0 + 14, w = W - 28, ch = 42;
+        if (n == 0) {
+            UiKit.card(g, lx, cy, w, H - 96, UiKit.CARD);
+            UiKit.wrap(g, font, Component.translatable("gui.chroniclecaravans.town.orders_none"), lx + 8, cy + 10, w - 16, UiKit.INK_SOFT);
+            return null;
+        }
+        for (int k = 0; k < n; k++) {
+            int y = cy + k * (ch + 4);
+            boolean done = menu.orderDone(k);
+            ItemStack item = menu.orderItem(k);
+            int need = menu.get(TownMenu.D_ORDER_NEED + k), got = menu.get(TownMenu.D_ORDER_GOT + k);
+            int reward = menu.get(TownMenu.D_ORDER_REWARD + k), have = menu.get(TownMenu.D_ORDER_HAVE + k);
+            UiKit.card(g, lx, y, w, ch, done ? UiKit.CARD_DIM : in(mx, my, lx, y, w, ch) ? UiKit.CARD_HOVER : UiKit.CARD);
+            UiKit.slot(g, lx + 6, y + 12, false);
+            g.renderItem(item, lx + 7, y + 13);
+            Component name = Component.translatable("gui.chroniclecaravans.town.order", need, item.getHoverName());
+            UiKit.text(g, font, UiKit.fit(font, name.getString(), 170), lx + 30, y + 6, done ? UiKit.INK_SOFT : UiKit.INK);
+            UiKit.bar(g, lx + 30, y + 18, 120, got, Math.max(1, need), false);
+            UiKit.text(g, font, got + " / " + need, lx + 154, y + 17, got >= need ? UiKit.GOOD : UiKit.INK_SOFT);
+            // The reward
+            g.renderItem(new ItemStack(Items.EMERALD), lx + 198, y + 6);
+            UiKit.text(g, font, "×" + reward, lx + 215, y + 11, UiKit.INK);
+            UiKit.text(g, font, Component.translatable("gui.chroniclecaravans.town.order_bonus", Orders.PROSPERITY), lx + 198, y + 27, UiKit.INK_SOFT);
+            if (in(mx, my, lx + 198, y + 4, 40, 20)) tip = List.of(Component.translatable("gui.chroniclecaravans.town.order_reward_tip", reward, Orders.PROSPERITY));
+            if (done) {
+                UiKit.seal(g, font, lx + w - 36, y + 7, "✔");
+                UiKit.text(g, font, UiKit.fit(font, Component.translatable("gui.chroniclecaravans.town.order_by", menu.orderBy(k)).getString(), 110),
+                        lx + 30, y + 29, UiKit.GOOD);
+            } else {
+                boolean can = have > 0;
+                boolean hover = in(mx, my, lx + w - 74, y + 13, 66, 16);
+                UiKit.button(g, font, lx + w - 74, y + 13, 66, 16, Component.translatable("gui.chroniclecaravans.town.deliver"),
+                        !can ? UiKit.BUTTON_OFF : hover ? UiKit.BUTTON_HOVER : UiKit.BUTTON);
+                Component have1 = Component.translatable("gui.chroniclecaravans.town.order_have", have);
+                UiKit.text(g, font, UiKit.fit(font, have1.getString(), 120), lx + 30, y + 29, have > 0 ? UiKit.GOOD : UiKit.INK_SOFT);
+                if (hover) tip = List.of(Component.translatable(can ? "gui.chroniclecaravans.town.order_tip" : "gui.chroniclecaravans.town.order_missing",
+                        item.getHoverName()));
+            }
+            if (in(mx, my, lx + 6, y + 12, 18, 18)) tip = List.of(item.getHoverName(), Component.translatable("gui.chroniclecaravans.town.order_item_tip").withStyle(ChatFormatting.GRAY));
+        }
+        return tip;
+    }
+
     private void footer(GuiGraphics g) {
         int fy = y0 + H - 22;
+        if (tab == ORDERS) {
+            Component line = Component.translatable("gui.chroniclecaravans.town.orders_hint", menu.get(TownMenu.D_ORDER_MINUTES));
+            UiKit.icon(g, UiKit.I_CLOCK, x0 + 14, fy - 1);
+            UiKit.text(g, font, UiKit.fit(font, line.getString(), W - 44), x0 + 27, fy, UiKit.GOLD);
+            return;
+        }
         MutableComponent line = Component.translatable("gui.chroniclecaravans.town.hint");
         UiKit.icon(g, UiKit.I_STAR, x0 + 14, fy - 1);
         UiKit.text(g, font, UiKit.fit(font, line.getString(), W - 44), x0 + 27, fy, UiKit.GOLD);
@@ -299,6 +385,24 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
 
     @Override
     protected boolean click(double mx, double my, int button, boolean shift) {
+        for (int i = 0; i < TABS.length; i++) {
+            if (i != tab && in(mx, my, x0 + 14 + i * TAB_W, y0 - 18, TAB_W - 2, 18)) {
+                tab = i;
+                ding();
+                return true;
+            }
+        }
+        if (tab == ORDERS) {
+            int n = menu.orders(), lx = x0 + 14, w = W - 28, ch = 42, cy = y0 + 68;
+            for (int k = 0; k < n; k++) {
+                int y = cy + k * (ch + 4);
+                if (!menu.orderDone(k) && menu.get(TownMenu.D_ORDER_HAVE + k) > 0 && in(mx, my, lx + w - 74, y + 13, 66, 16)) {
+                    send(TownMenu.B_ORDER + k);
+                    ding();
+                    return true;
+                }
+            }
+        }
         int cy = y0 + 68, bh = H - 96, lx = x0 + 14;
         int tx = x0 + W - TREASURY_X;
         if (in(mx, my, tx, y0 + 30, 50, 14)) {
@@ -306,6 +410,7 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
             ding();
             return true;
         }
+        if (tab == ORDERS) return false;
         for (Btn b : buttons()) {
             if (b.on() && in(mx, my, b.x(), b.y(), b.w(), 16)) {
                 send(b.id());

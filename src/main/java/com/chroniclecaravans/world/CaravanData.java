@@ -182,6 +182,25 @@ public class CaravanData extends SavedData {
         return s;
     }
 
+    /** Another stop already goes by this name (names are dock addresses: two stops never share one). */
+    public boolean nameTaken(String name, BlockPos except) {
+        String n = name == null ? "" : name.strip();
+        if (n.isEmpty()) return false;
+        for (Stop s : stops.values()) if (!s.pos.equals(except) && s.name.strip().equalsIgnoreCase(n)) return true;
+        return false;
+    }
+
+    /** The name itself if free, else the name followed by the first free number ("Brightwater 2"). */
+    public String uniqueName(String name, BlockPos except) {
+        String n = name == null ? "" : name.strip();
+        if (!nameTaken(n, except)) return n;
+        for (int k = 2; ; k++) {
+            String base = n.length() > 28 ? n.substring(0, 28) : n;
+            String c = base + " " + k;
+            if (!nameTaken(c, except)) return c;
+        }
+    }
+
     /** How close a village bell and a milestone may be before they are one stop: the milestone's. */
     public static final int VILLAGE_MERGE = 48;
 
@@ -214,7 +233,12 @@ public class CaravanData extends SavedData {
 
     public void removeStop(BlockPos pos) {
         if (stops.remove(pos) != null) setDirty();
-        if (towns.remove(pos) != null) setDirty();
+        // A founded town sleeps (a milestone set there again wakes it up); mere prosperity is forgotten
+        Town t = towns.get(pos);
+        if (t != null && t.level <= 0) {
+            towns.remove(pos);
+            setDirty();
+        }
     }
 
     public Town town(BlockPos stop) {

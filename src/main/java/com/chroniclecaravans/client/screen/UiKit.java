@@ -20,7 +20,8 @@ public final class UiKit {
     private UiKit() {}
 
     public static final ResourceLocation TEX = ChronicleCaravans.id("textures/gui/ledger.png");
-    private static final int TW = 256, TH = 256;
+    /** The sheet's layout, in interface pixels; it is drawn at twice that resolution (tools/gui.py). */
+    private static final int TW = 256, TH = 256, S = 2;
 
     // Ink on parchment, and a few accents
     public static final int INK = 0xFF3B2A1A, INK_SOFT = 0xFF75603F, HEAD = 0xFF7A2418, GOOD = 0xFF2E7A30, BAD = 0xFFB0382A,
@@ -30,18 +31,20 @@ public final class UiKit {
     public static final int BUTTON = 0, BUTTON_HOVER = 1, BUTTON_OFF = 2;
     public static final int MEDAL_LOCKED = 0, MEDAL_OPEN = 1, MEDAL_DONE = 2;
     public static final int I_LOCK = 0, I_ARROW = 1, I_UP = 2, I_DOWN = 3, I_STAR = 4, I_CLOCK = 5, I_PARCEL = 6, I_MOON = 7,
-            I_STORM = 8, I_FIRE = 9, I_CHECK = 10, I_CROSS = 11, I_COIN = 12, I_ROAD = 13, I_SHIELD = 14, I_SCALES = 15;
+            I_STORM = 8, I_FIRE = 9, I_CHECK = 10, I_CROSS = 11, I_COIN = 12, I_ROAD = 13, I_SHIELD = 14, I_SCALES = 15,
+            I_SCROLL = 16, I_HAMMER = 17, I_BELL = 18, I_HOUSE = 19;
     public static final int PIN_RED = 0, PIN_GOLD = 1, PIN_BLUE = 2, PIN_GREEN = 3;
 
     // ---------------------------------------------------------------- blitting
 
+    /** Draws the region (u, v, w, h) of the sheet (interface pixels) at (x, y): 2×2 texels per pixel, for finer lines. */
     public static void blit(GuiGraphics g, int x, int y, int u, int v, int w, int h) {
         if (w <= 0 || h <= 0) return;
         //#if mc26
-        //$$ g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEX, x, y, (float) u, (float) v, w, h, TW, TH);
+        //$$ g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEX, x, y, (float) (u * S), (float) (v * S), w, h, w * S, h * S, TW * S, TH * S);
         //#else
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        g.blit(TEX, x, y, (float) u, (float) v, w, h, TW, TH);
+        g.blit(TEX, x, y, w, h, (float) (u * S), (float) (v * S), w * S, h * S, TW * S, TH * S);
         //#endif
     }
 
@@ -142,7 +145,7 @@ public final class UiKit {
     }
 
     public static void icon(GuiGraphics g, int which, int x, int y) {
-        blit(g, x, y, 16 * which, 128, 10, 10);
+        blit(g, x, y, 16 * (which % 16), which < 16 ? 128 : 208, 10, 10);
     }
 
     public static void compass(GuiGraphics g, int x, int y) {
@@ -153,12 +156,12 @@ public final class UiKit {
         blit(g, x - 5, y - 13, 48 + 10 * color, 144, 10, 14);
     }
 
-    /** An ink rule with a small diamond in the middle. */
+    /** An ink rule with a fleuron in the middle. */
     public static void separator(GuiGraphics g, int x, int y, int w) {
-        g.fill(x, y, x + w, y + 1, 0x60593A1E);
         int c = x + w / 2;
-        g.fill(c - 2, y - 1, c + 3, y + 2, 0xA0593A1E);
-        g.fill(c - 1, y - 2, c + 2, y + 3, 0xA0593A1E);
+        g.fill(x, y, c - 12, y + 1, 0x60593A1E);
+        g.fill(c + 12, y, x + w, y + 1, 0x60593A1E);
+        blit(g, c - 12, y - 4, 96, 144, 24, 8);
     }
 
     // ---------------------------------------------------------------- text

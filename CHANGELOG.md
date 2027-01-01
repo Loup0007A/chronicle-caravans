@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.2.0
+
+**Bugs and exploits fixed**
+- Glass panes no longer count as glass blocks for a town's works (sixteen panes from six glass were a bargain).
+- Skipping a building no longer turns what the caravans brought for it (paid by the treasury, one emerald per eight blocks) into items in your pocket: that part goes back to the treasury, and only what you gave yourself comes back to you.
+- A milestone nobody owns (placed by a machine, say): only operators may withdraw its town's treasury, skip buildings or hand out plot stakes, instead of anyone.
+- Milestones can only be broken by their owner, an operator or a player in creative (setting `protectMilestones`), and they withstand explosions and pistons.
+- A town whose milestone is taken down is no longer lost: its treasury falls out as emeralds, and the town sleeps (buildings, level and plans kept) until a milestone stands on that very spot again.
+- No two stops can share a name any more: a newcomer could name a stop like yours and receive your docks' shipments. Renaming to a name already taken is refused, a named milestone placed with a taken name gets a number, and in older worlds a dock prefers its owner's stop.
+- A caravan lost with parcels aboard no longer drops them on the road for anyone to loot: the guild keeps them at the closest stop for the next caravan.
+- Servers can keep the builders from taking down what stands on a plot marked with a stake (`townStakeClears`).
+
+**The mayor's orders**
+- Every morning, each town's mayor posts orders, one per town level (three at most): goods the town wants, mostly what foreign caravans sell or what caravans look for. Whoever brings them is paid in emeralds, a little better than the caravans pay, and the town gains 5 prosperity. Orders can be filled a part at a time, by any player, in the new **Orders** tab of the town's ledger; unfilled orders are withdrawn the next morning (setting `townOrders`).
+
+**A finer ledger**
+- Every interface is now drawn at twice the resolution: wood grain with mitred corners and brass plates, stitched leather tabs, rounded buttons and bars, smooth medallions, a wax seal with its pressed ring, a finer compass rose, glossy map pins, a fleuron on the separators, and all the icons redrawn (with new ones for orders, works, the town and its buildings).
+
 ## 2.1.0
 
 Thanks to your comments on CurseForge:
