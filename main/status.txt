@@ -1,0 +1,9 @@
+build: success  test: success  84790a82bc1cbcd32de2005f2a77b0ffb60a1a00
+forge-1.20.1 server: RESULT: OK
+forge-1.21.1 server: RESULT: OK
+neoforge-1.21.1 server: RESULT: OK
+neoforge-26.3 server: RESULT: OK
+forge-1.20.1 client: RESULT: OK
+forge-1.21.1 client: RESULT: OK
+neoforge-1.21.1 client: RESULT: OK
+neoforge-26.3 client: RESULT: OK

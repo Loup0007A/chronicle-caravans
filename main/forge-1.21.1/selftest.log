@@ -1,0 +1,484 @@
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[20:33:47] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forge_server, nogui]
+[20:33:47] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[20:33:47] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.2.1 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[20:33:47] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/config/fml.toml is not correct. Correcting
+[20:33:47] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[20:33:47] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[20:33:47] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[20:33:47] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[20:33:47] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forge_server
+[20:33:48] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=jar:file:///home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar!/ Service=ModLauncher Env=SERVER
+[20:33:48] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[20:33:49] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forge_server' with arguments [nogui]
+[20:33:49] [main/WARN] [os.ut.FileUtil/]: Configuration conflict: there is more than one oshi.properties file on the classpath: [jar:file:///home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar!/oshi.properties, jar:file:/home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar!/oshi.properties, jar:file:///home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar!/oshi.properties, jar:file:/home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar!/oshi.properties]
+[20:33:49] [main/WARN] [os.ut.FileUtil/]: Configuration conflict: there is more than one oshi.architecture.properties file on the classpath: [jar:file:///home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar!/oshi.architecture.properties, jar:file:/home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar!/oshi.architecture.properties, jar:file:///home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar!/oshi.architecture.properties, jar:file:/home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar!/oshi.architecture.properties]
+[20:33:54] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 52.0.7, for MC 1.21.1 with MCP 20240808.132146
+[20:33:54] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v52.0.7 Initialized
+[20:33:54] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Opening jdk.naming.dns/com.sun.jndi.dns to java.naming
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/chronicle-caravans/chronicle-caravans/ci-work/forge-1.21.1/srv/config/chroniclecaravans-common.toml is not correct. Correcting
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key visitIntervalSeconds was corrected from null to its default, 1200. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key firstVisitDelaySeconds was corrected from null to its default, 150. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key haltSeconds was corrected from null to its default, 180. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key maxActiveCaravans was corrected from null to its default, 3. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key newCaravanCooldownSeconds was corrected from null to its default, 600. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key wagonEnabled was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key minLlamas was corrected from null to its default, 1. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key maxLlamas was corrected from null to its default, 2. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key milestoneLinkRange was corrected from null to its default, 320. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key hireCooldownSeconds was corrected from null to its default, 600. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key villageStops was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key roadsEnabled was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key offRoadPenalty was corrected from null to its default, 2.0. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key roadSpeedBonus was corrected from null to its default, 0.3. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ambushEnabled was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ambushChance was corrected from null to its default, 0.015. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key reputationEnabled was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key announcements was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key weatherEffects was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key nightCamps was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key campfires was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key marketPrices was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key freightEnabled was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tradingPostsEnabled was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key redstoneMilestones was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key relayMilestones was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key maxMilestoneTier was corrected from null to its default, 4. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key parking was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key merchantTowns was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key townMinimumTier was corrected from null to its default, 2. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key townProsperityScale was corrected from null to its default, 1.0. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key townBuildSpeed was corrected from null to its default, 8. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key townVillagers was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key townRadius was corrected from null to its default, 48. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key townOrders was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key protectMilestones was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key townStakeClears was corrected from null to its default, true. 
+[20:33:54] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key townDisabledBuildings was corrected from null to its default, . 
+[20:33:55] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[20:33:55] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: OUTDATED Current: 52.0.7 Target: 52.1.24
+[20:33:55] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:33:56] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[20:33:57] [main/INFO] [minecraft/RecipeManager]: Loaded 1297 recipes
+[20:33:57] [main/INFO] [minecraft/AdvancementTree]: Loaded 1401 advancements
+[20:33:58] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[20:33:58] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[20:33:58] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: CREATIVE
+[20:33:58] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[20:33:58] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[20:33:58] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[20:33:58] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:33:58] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[20:33:58] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:33:58] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:33:58] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/forge-server.toml is not correct. Correcting
+[20:33:58] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SynchronizedConfig{DataHolder:{}}. 
+[20:33:58] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[20:33:58] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[20:33:58] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[20:33:58] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[20:33:58] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[20:33:58] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[20:34:03] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[20:34:03] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[20:34:03] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[20:34:04] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[20:34:04] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[20:34:05] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[20:34:05] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[20:34:06] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 24%
+[20:34:06] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[20:34:07] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[20:34:07] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[20:34:07] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 4738 ms
+[20:34:07] [Server thread/INFO] [minecraft/DedicatedServer]: Done (9.577s)! For help, type "help"
+[20:34:07] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[20:34:15] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 7154ms or 143 ticks behind
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   milestone registered
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   guild level thresholds
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   guild levels add up
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   reputation grows slower (level 6 needs 150 xp)
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a skill needs its parent
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a skill can be learnt
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a second skill can be learnt
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a high skill needs a high level
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   one point per level
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   no more points than levels
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] title of a level 3 trader: title.chroniclecaravans.trader.1
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   title follows the skills
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   haggler gives a discount
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a broken milestone gives its lantern
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   silk touch keeps the milestone and its schedule
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   kept milestones do not stack
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   breaking forgets the stop
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] schedule after replacing: 12345 (was 12345)
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the schedule survives breaking and placing
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the name survives too
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] village scan added 1 at BlockPos{x=32, y=72, z=-312}
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   village bell registered as a stop
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   village not registered twice
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a milestone by a village bell becomes the village's stop
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   older worlds: the bell's stop goes to the milestone beside it
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the bell is not registered again
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   arrival point prefers the road
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   caravan spawned
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   caravan registered with the guilds
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   caravan master is not knocked back
+[20:34:20] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   road crew hired
+[20:34:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] road columns built=33/33 crews left=0
+[20:34:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the road crew built the road
+[20:34:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the road crew went home
+[20:34:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the road is recorded as built
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] state=HALTED distance=4.3 pos=BlockPos{x=36, y=63, z=-256}
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   master alive
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   caravan reached the milestone and halted
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] llamas=2 following=2
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   draft llama and at least one pack llama
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   llamas followed the master
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   wagon exists
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] wagon gap=5.25 yaw=90 y=63.94 master y=63.94
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   wagon hitched at the right distance
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   wagon stayed on the road
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   wagon has the caravan's region
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] wagon pitch=0.0 ground=64
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   wagon slope stays gentle
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   wagon stands on the ground
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   wagon is solid
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the master is not blocked by his own wagon
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   draft llama led by the master
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   train members are moved by the master
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   pack llama tied to the wagon
+[20:34:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   stock has offers (16)
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] offers=16 requests=3 treasures=2 locked=8
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the caravan asks for goods
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the caravan carries treasures
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   some offers need a guild level or a skill
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a basic offer exists
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   buying gives the goods
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   buying takes the price
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   buying uses the stock
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   skills lower the price
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   no emeralds, no deal
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a comparator reads 15 while a caravan halts
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the market has a request and a good to price
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] market: request 1.00 -> 0.64, good 1.00 -> 1.30
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   selling a lot lowers what the caravans pay
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   buying a lot raises the prices
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the market calms down over the days
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the shortage of the day is a requested good
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the surplus of the day is a good of the region
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a shortage pays more
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] freight route to a far stop: 2 legs, first stop BlockPos{x=272, y=64, z=-256}
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   parcels travel over several legs
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the freight fee grows with the legs
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a dock named after a stop sends
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   an unnamed dock receives
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a dock belongs to the closest milestone
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] dock shipped=1 fee=2 emeralds left=1 waiting parcels=1
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the dock hands its goods to the guild
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the dock pays the freight
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   waiting parcels choose the caravan's next stop
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the freight tab shows which parcels leave with this caravan
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the caravan loads the parcel
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a package on the wagon's roof shows the parcel on board
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the parcel is delivered at its stop
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the roof is empty once the parcel is delivered
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the goods land in the receiving dock
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a player's parcel arrives as a parcel
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the parcel holds what was sent
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the caravan has a request and a good for the trading post
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] trading post: sells 2 minecraft:bucket, orders minecraft:sandstone
+[20:34:55] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   ambush started with several bandits
+[20:34:56] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   second caravan spawned
+[20:34:57] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] dispatch: sent=COAST caravans 2 -> 2
+[20:34:57] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a free caravan is sent to the waiting stop
+[20:34:57] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   no new caravan appears when one is free
+[20:34:57] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the free caravan heads to the stop
+[20:34:57] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] comparator at the waiting stop: 6
+[20:34:57] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a comparator tells that a caravan is on its way
+[20:34:57] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   inn registered
+[20:34:57] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   an inn with a bed is open
+[20:34:58] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] hopper under the receiving dock holds 8 items
+[20:34:58] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a hopper empties the receiving dock
+[20:34:59] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] bandits left=4
+[20:34:59] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] trading post: deals=2 status=5 output 3 emeralds, 32 goods, comparator 1
+[20:34:59] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the trading post sells what the caravan asks for
+[20:34:59] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the trading post buys what its orders ask for
+[20:34:59] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a comparator reads the trading post
+[20:35:01] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=0 state=TRAVELING at (45.9 64.0 -243.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: TravelGoal nav done=false
+[20:35:01] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a redstone signal pauses the trading post
+[20:35:02] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=0 state=TRAVELING at (45.9 64.0 -243.5) strip (29.5, 64.0, -244.5) <- (42.8, 64.0, -244.5) post null | goals: TravelGoal nav done=false
+[20:35:02] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=0 state=TRAVELING at (45.9 64.0 -243.5) phase -> 1 | goals: TravelGoal nav done=false
+[20:35:02] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=1 state=TRAVELING at (44.2 64.0 -244.0) phase -> 2 | goals: TravelGoal nav done=true
+[20:35:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] guards=2 close=2
+[20:35:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   escort guards hired
+[20:35:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   guards stay with the caravan
+[20:35:06] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=2 state=TRAVELING at (34.7 64.0 -244.2) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: TravelGoal nav done=true
+[20:35:07] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=2 state=TRAVELING at (32.8 64.0 -244.3) parking towards (29.5, 64.0, -244.5) | goals: TravelGoal nav done=true
+[20:35:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] second caravan: TRAVELING target=BlockPos{x=24, y=64, z=-248} inn=true serves=BlockPos{x=20, y=64, z=-242}
+[20:35:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   at night a caravan heads to the inn
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=2 state=TRAVELING at (30.0 64.0 -244.4) parks the train, on the strip: true | goals: TravelGoal nav done=true
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=2 state=TRAVELING at (30.0 64.0 -244.4) phase -> 3 | goals: TravelGoal nav done=true
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] night dispatch to B: COAST caravans 2 -> 2
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a caravan resting at the inn still serves its stop: no other one comes
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] night dispatch to C: none caravans 2 -> 2
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   no new caravan sets out at night
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   no caravan expected: the comparator reads 0
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] redstone call: powered=true emerald blocks left=1 hired=true
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the milestone notices a redstone signal
+[20:35:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a redstone pulse calls a caravan, paid from the chest
+[20:35:10] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=3 state=LODGING at (27.9 64.0 -246.7) arrived on foot | goals: FootGoal nav done=true
+[20:35:10] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=3 state=LODGING at (27.9 64.0 -246.7) phase -> 4 | goals: FootGoal nav done=true
+[20:35:11] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=true
+[20:35:15] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) parked, foot BlockPos{x=26, y=64, z=-249} bed null sleeping true | goals: FootGoal nav done=true
+[20:35:15] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] storm caravan spawned=true thundering=true
+[20:35:16] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=true
+[20:35:20] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) parked, foot BlockPos{x=26, y=64, z=-249} bed null sleeping true | goals: FootGoal nav done=true
+[20:35:21] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=true
+[20:35:21] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] storm: thundering=true caravan CAMPING reason=1 campfire=BlockPos{x=70, y=64, z=-252} speed=0.433
+[20:35:21] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a caravan caught in a thunderstorm makes camp
+[20:35:21] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the camp has a campfire
+[20:35:25] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) parked, foot BlockPos{x=26, y=64, z=-249} bed null sleeping true | goals: FootGoal nav done=true
+[20:35:26] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=true
+[20:35:27] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] after the storm: TRAVELING thundering=false
+[20:35:27] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the caravan breaks camp after the storm
+[20:35:27] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the campfire is put out
+[20:35:30] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) parked, foot BlockPos{x=26, y=64, z=-249} bed null sleeping true | goals: FootGoal nav done=true
+[20:35:31] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=true
+[20:35:32] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] inn: state=LODGING parked=true sleeping=true bed=BlockPos{x=26, y=64, z=-249} post=null head=(30.03787186891733, 64.0, -244.43417007776944) master=BlockPos{x=26, y=64, z=-249} wagon=BlockPos{x=35, y=64, z=-245} on Block{minecraft:grass_block}
+[20:35:32] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the caravan lodges at the inn
+[20:35:32] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   its train is parked for the night
+[20:35:32] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the wagon is parked off the road, near the inn
+[20:35:32] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the caravan master sleeps in the inn's bed
+[20:35:32] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the bed is taken
+[20:35:32] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the train waits where it is parked
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a relay charter needs a hitching post first
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   hitching post registered
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a relay charter raises the milestone to tier 2
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a tier 2 relay takes two caravans at once
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   tier 3 needs a second hitching post
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   with two posts, tier 3: three caravans at once
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the milestone shows its tier
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   Silk Touch keeps the tier
+[20:35:33] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the relay has room beside the halted caravan
+[20:35:35] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=0 state=TRAVELING at (56.5 63.9 -255.5) strip (38.5, 64.0, -260.5) <- (51.8, 64.0, -260.5) post BlockPos{x=38, y=64, z=-262} | goals: TravelGoal nav done=false
+[20:35:35] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=0 state=TRAVELING at (56.5 63.9 -255.5) phase -> 1 | goals: TravelGoal nav done=false
+[20:35:35] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=LODGING at (26.5 64.6 -248.5) parked, foot BlockPos{x=26, y=64, z=-249} bed null sleeping true | goals: FootGoal nav done=true
+[20:35:37] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=TRAVELING at (27.5 64.0 -248.5) status, target BlockPos{x=20, y=64, z=-242} failed=false | goals: FootGoal nav done=true
+[20:35:37] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=4 state=TRAVELING at (27.5 64.0 -248.5) phase -> 5 | goals: nav done=true
+[20:35:37] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=1 state=TRAVELING at (52.7 64.0 -259.4) phase -> 2 | goals: TravelGoal nav done=true
+[20:35:38] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=2 state=TRAVELING at (50.4 64.0 -259.7) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: TravelGoal nav done=true
+[20:35:39] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=5 state=TRAVELING at (29.9 64.0 -244.9) arrived on foot | goals: FootGoal nav done=true
+[20:35:39] [Server thread/INFO] [ChronicleCaravans/]: [PARK] d6191c32 park=5 state=TRAVELING at (29.9 64.0 -244.9) phase -> 0 | goals: FootGoal nav done=true
+[20:35:42] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=2 state=TRAVELING at (41.4 64.0 -260.3) parking towards (38.5, 64.0, -260.5) | goals: TravelGoal nav done=true
+[20:35:43] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=2 state=TRAVELING at (39.0 64.0 -260.5) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: TravelGoal nav done=true
+[20:35:43] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=2 state=TRAVELING at (39.0 64.0 -260.5) parks the train, on the strip: true | goals: TravelGoal nav done=true
+[20:35:43] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=2 state=TRAVELING at (39.0 64.0 -260.5) phase -> 3 | goals: TravelGoal nav done=true
+[20:35:46] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=3 state=HALTED at (35.3 64.0 -257.0) arrived on foot | goals: FootGoal nav done=true
+[20:35:46] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=3 state=HALTED at (35.3 64.0 -257.0) phase -> 4 | goals: FootGoal nav done=true
+[20:35:48] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=4 state=HALTED at (35.2 64.0 -257.0) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: nav done=true
+[20:35:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] morning: state=HALTED parked=false sleeping=false master=BlockPos{x=24, y=64, z=-243} wagon=BlockPos{x=29, y=64, z=-245}
+[20:35:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the master wakes up in the morning
+[20:35:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   he goes back to his train and leaves the inn
+[20:35:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the train follows him again
+[20:35:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the bed is free again
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=4 state=HALTED at (35.2 64.0 -257.0) parked, foot BlockPos{x=34, y=64, z=-257} bed null sleeping false | goals: RandomLookAroundGoal nav done=true
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] relay: visitor state=HALTED parked=true post=BlockPos{x=38, y=64, z=-262} head=(39.01283908501618, 64.0, -260.4635601929872) master=BlockPos{x=35, y=64, z=-257} wagon=BlockPos{x=44, y=63, z=-261} draft tied to entity.minecraft.leash_knot
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the second caravan parks at a hitching post (the main spot is taken)
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   it halts at the relay too
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   its master walks to the milestone
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   its wagon waits by the post
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the draft llama is tied to the post
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the relay serves two caravans at once
+[20:35:51] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=4 state=TRAVELING at (35.2 64.0 -257.0) phase -> 5 | goals: RandomLookAroundGoal nav done=true
+[20:35:53] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=5 state=TRAVELING at (38.2 64.0 -259.4) status, target BlockPos{x=20, y=64, z=-265} failed=false | goals: FootGoal nav done=true
+[20:35:53] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=5 state=TRAVELING at (38.7 64.0 -260.0) arrived on foot | goals: FootGoal nav done=true
+[20:35:53] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 5ca5176c park=5 state=TRAVELING at (38.7 64.0 -260.0) phase -> 0 | goals: FootGoal nav done=true
+[20:36:00] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] relay: after the halt state=HALTED parked=false alive=true knots=0
+[20:36:00] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the caravan goes back to its train when it leaves
+[20:36:00] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   its train follows it again
+[20:36:00] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the lead knot is taken off the post
+[20:36:01] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   trade makes a milestone prosper
+[20:36:01] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   prosperity alone does not found a town
+[20:36:02] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a tier 1 milestone stays a milestone, however prosperous
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a prosperous relay of tier 2 becomes a hamlet
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the hamlet plans its first buildings
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] plot TOWN_HALL at BlockPos{x=62, y=64, z=-201} NONE crate BlockPos{x=62, y=64, z=-191}
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] plot STALL at BlockPos{x=31, y=64, z=-174} COUNTERCLOCKWISE_90 crate BlockPos{x=37, y=64, z=-170}
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   every building gets a plot
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a barrel waits on each plot
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the market square around the milestone stays free
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town hall comes first
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town hall fits the only clearing big enough
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the stall finds the small clearing
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] delivered 96 of 96 to the town hall
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   materials delivered by hand, any wood and stone
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   only what the works lack is taken
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] caravan brought 24, treasury 18, prosperity 110
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a caravan brings materials for the next plot
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the treasury takes the dues and pays the caravan
+[20:36:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a caravan halt makes the town prosper
+[20:36:05] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] town hall: state 1 progress 1462 builder RoadBuilder['entity.chroniclecaravans.road_builder'/320, l='ServerLevel[world]', x=63.99, y=64.00, z=-195.90]; stall: state 1 got [12, 4, 0, 0, 10, 0]
+[20:36:05] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a supplied building is under way
+[20:36:05] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a builder works on the site
+[20:36:05] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the barrel goes when the works begin
+[20:36:05] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the materials left in the barrel are taken
+[20:36:05] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the ledger follows the works under way
+[20:36:06] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the works are finished
+[20:36:06] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town hall stands, its door on the plot's front
+[20:36:06] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a mayor moves into the town hall
+[20:36:06] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the market stall opens
+[20:36:06] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the stalls make deals better in town only
+[20:36:06] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] path blocks by the town hall's door: 3
+[20:36:06] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a path leads from the door to the milestone
+[20:36:06] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the builders leave
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] town level 2: 6 buildings, 6 with a plot (or skipped)
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town reaches level 2
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   level 2: every new building gets a plot
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a building the config leaves out is skipped
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the owner skips a building
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   its barrel goes
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   its materials are given back
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   what the caravans brought goes back to the treasury, never into a pocket
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a building the config leaves out stays skipped
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   level 2: the works are finished
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   villagers move into the house (the other was skipped)
+[20:36:07] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the warehouse is built
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] town level 3: 10 buildings, 10 with a plot (or skipped)
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town reaches level 3
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   level 3: every new building gets a plot
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a skipped building can be built after all
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a plot stake knows its building
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a plot stake never takes a container
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   nor the market square
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   nor land too far
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] stake: plot marked at BlockPos{x=25, y=64, z=-154} CLOCKWISE_180
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a plot stake marks the plot, the door at the stake
+[20:36:08] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a barrel waits on the marked plot
+[20:36:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   level 3: the works are finished
+[20:36:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] marked plot: wall down true, bricks at the door 2
+[20:36:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the builders take down what stands on a marked plot and leave it at the door
+[20:36:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town's inn takes travellers
+[20:36:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the stable's hitching posts serve the relay
+[20:36:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the tier 2 town takes two caravans
+[20:36:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a second stall
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] town level 4: 13 buildings, 13 with a plot (or skipped)
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town reaches level 4
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   level 4: every new building gets a plot
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   level 4: the works are finished
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a plot waits for its materials
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   no ambush near the watchtower
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   but still on the main road
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a trade city draws more caravans
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the watchtower stands
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   three houses (one skipped), six villagers
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] orders: 3, first 16 x minecraft:coal for 6
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the trade city's mayor posts three orders
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the orders stay the same all day
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   an order filled is paid in emeralds
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   and the town prospers
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   never twice, nor with other goods
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   an order can be filled a part at a time (paid at the end)
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the orders are saved
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a town's milestone taken down: its treasury falls out
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town sleeps, its buildings and level kept
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a sleeping town brings nothing
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a milestone set back on the spot wakes it up
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   no two stops share a name
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   milestones hold against explosions and pistons
+[20:36:10] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   glass panes are not glass blocks
+[20:36:11] [Server thread/INFO] [minecraft/LivingEntity]: Named entity CaravanMaster['caravan.chroniclecaravans.dunes'/343, l='ServerLevel[world]', x=38.50, y=64.00, z=-231.50] died: caravan.chroniclecaravans.dunes died
+[20:36:11] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a lost caravan's parcels wait at the closest stop, nobody loots them
+[20:36:12] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] RESULT: OK
+[20:36:12] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] READY
+[20:36:54] [Server thread/INFO] [minecraft/PlayerList]: Tester[/127.0.0.1:36368] logged in with entity id 348 at (34.5, 64.0, -264.5)
+[20:36:54] [Server thread/INFO] [minecraft/MinecraftServer]: Tester joined the game
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] viewer joined at tick 3185
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   recipe unlock advancement loaded
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   new player has not unlocked the recipes yet
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   placing a milestone unlocks the recipes
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   recipe caravan_atlas unlocked
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   recipe inn_sign unlocked
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   recipe loading_dock unlocked
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   recipe trading_post unlocked
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   recipe hitching_post unlocked
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   recipe relay_charter unlocked
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a player cannot break someone else's milestone
+[20:36:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   a milestone nobody owns can be broken
+[20:37:32] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! 0.9500000000000028,5.0,8.800000000000011
+[20:37:59] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] a second caravan comes to the relay
+[20:38:01] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=0 state=TRAVELING at (56.5 63.9 -255.5) strip (38.5, 64.0, -260.5) <- (49.6, 64.0, -260.5) post BlockPos{x=38, y=64, z=-262} | goals: TravelGoal nav done=false
+[20:38:01] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=0 state=TRAVELING at (56.5 63.9 -255.5) phase -> 1 | goals: TravelGoal nav done=false
+[20:38:03] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=1 state=TRAVELING at (50.6 64.0 -259.4) phase -> 2 | goals: TravelGoal nav done=true
+[20:38:04] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=2 state=TRAVELING at (49.8 64.0 -259.6) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: TravelGoal nav done=true
+[20:38:08] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=2 state=TRAVELING at (39.3 64.0 -260.4) parking towards (38.5, 64.0, -260.5) | goals: TravelGoal nav done=true
+[20:38:08] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=2 state=TRAVELING at (39.1 64.0 -260.5) parks the train, on the strip: true | goals: TravelGoal nav done=true
+[20:38:08] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=2 state=TRAVELING at (39.1 64.0 -260.5) phase -> 3 | goals: TravelGoal nav done=true
+[20:38:09] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=3 state=HALTED at (38.7 64.0 -260.1) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: FootGoal nav done=false
+[20:38:11] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=3 state=HALTED at (36.9 63.9 -256.3) arrived on foot | goals: FootGoal nav done=true
+[20:38:11] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=3 state=HALTED at (36.9 63.9 -256.3) phase -> 4 | goals: FootGoal nav done=true
+[20:38:14] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: nav done=true
+[20:38:16] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) parked, foot BlockPos{x=36, y=64, z=-256} bed null sleeping false | goals: nav done=true
+[20:38:19] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: nav done=true
+[20:38:21] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) parked, foot BlockPos{x=36, y=64, z=-256} bed null sleeping false | goals: nav done=true
+[20:38:21] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! 8.184527585285174,-1.0,-7.0
+[20:38:24] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: nav done=true
+[20:38:26] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) parked, foot BlockPos{x=36, y=64, z=-256} bed null sleeping false | goals: nav done=true
+[20:38:28] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! -8.184527585285174,1.0,7.0
+[20:38:29] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: RandomLookAroundGoal nav done=true
+[20:38:29] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] opening the caravan interface for the viewer
+[20:38:31] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) parked, foot BlockPos{x=36, y=64, z=-256} bed null sleeping false | goals: nav done=true
+[20:38:34] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: RandomLookAroundGoal nav done=true
+[20:38:34] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] opening the atlas for the viewer
+[20:38:36] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) parked, foot BlockPos{x=36, y=64, z=-256} bed null sleeping false | goals: RandomLookAroundGoal nav done=true
+[20:38:37] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] opening the loading dock for the viewer
+[20:38:39] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) status, target BlockPos{x=32, y=64, z=-256} failed=false | goals: nav done=true
+[20:38:39] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] opening the trading post for the viewer
+[20:38:41] [Server thread/INFO] [ChronicleCaravans/]: [PARK] fc7f4518 park=4 state=HALTED at (36.8 63.9 -256.2) parked, foot BlockPos{x=36, y=64, z=-256} bed null sleeping false | goals: RandomLookAroundGoal nav done=true
+[20:38:41] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] night falls on the inn for the viewer
+[20:38:44] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] inn guest: state=TRAVELING parked=false sleeping=false at BlockPos{x=38, y=64, z=-243}
+[20:38:46] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=0 state=TRAVELING at (38.5 64.0 -242.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: nav done=true
+[20:38:46] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=0 state=TRAVELING at (38.5 64.0 -242.5) strip (27.5, 64.0, -261.5) <- (27.5, 64.0, -250.4) post BlockPos{x=26, y=64, z=-262} | goals: TravelGoal nav done=true
+[20:38:46] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=0 state=TRAVELING at (38.5 64.0 -242.5) phase -> 1 | goals: TravelGoal nav done=true
+[20:38:49] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] inn guest: state=TRAVELING parked=false sleeping=false at BlockPos{x=33, y=64, z=-247}
+[20:38:51] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=1 state=TRAVELING at (30.3 64.0 -249.2) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: TravelGoal nav done=false
+[20:38:51] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=1 state=TRAVELING at (30.3 64.0 -249.2) parking towards (27.5, 64.0, -250.4) | goals: TravelGoal nav done=false
+[20:38:52] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=1 state=TRAVELING at (28.8 64.0 -249.8) phase -> 2 | goals: TravelGoal nav done=true
+[20:38:54] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] inn guest: state=TRAVELING parked=false sleeping=false at BlockPos{x=28, y=64, z=-255}
+[20:38:56] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=2 state=TRAVELING at (27.7 64.0 -259.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: TravelGoal nav done=true
+[20:38:56] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=2 state=TRAVELING at (27.6 64.0 -261.0) parks the train, on the strip: true | goals: TravelGoal nav done=true
+[20:38:56] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=2 state=TRAVELING at (27.6 64.0 -261.0) phase -> 3 | goals: TravelGoal nav done=true
+[20:38:59] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] inn guest: state=LODGING parked=true sleeping=false at BlockPos{x=27, y=64, z=-260}
+[20:39:01] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=3 state=LODGING at (26.8 64.0 -258.3) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=false
+[20:39:01] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=3 state=LODGING at (26.9 64.0 -258.0) parked, foot BlockPos{x=26, y=64, z=-249} bed (26.5, 64.0, -249.5) sleeping false | goals: FootGoal nav done=false
+[20:39:04] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] inn guest: state=LODGING parked=true sleeping=false at BlockPos{x=27, y=64, z=-254}
+[20:39:06] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=3 state=LODGING at (27.3 64.0 -253.1) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=false
+[20:39:06] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=3 state=LODGING at (27.3 64.0 -253.1) parked, foot BlockPos{x=26, y=64, z=-249} bed (26.5, 64.0, -249.5) sleeping false | goals: FootGoal nav done=false
+[20:39:09] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=3 state=LODGING at (27.2 64.0 -253.2) lost his way to (26.5, 64.0, -249.5) | goals: FootGoal nav done=false
+[20:39:09] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=3 state=LODGING at (26.5 64.0 -249.5) arrived on foot | goals: FootGoal nav done=false
+[20:39:09] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=3 state=LODGING at (26.5 64.0 -249.5) phase -> 4 | goals: FootGoal nav done=true
+[20:39:09] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] inn guest: state=LODGING parked=true sleeping=true at BlockPos{x=26, y=64, z=-249}
+[20:39:11] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=4 state=LODGING at (26.5 64.6 -248.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=true
+[20:39:13] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=4 state=LODGING at (26.5 64.6 -248.5) parked, foot BlockPos{x=26, y=64, z=-249} bed null sleeping true | goals: FootGoal nav done=true
+[20:39:14] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] inn guest: state=LODGING parked=true sleeping=true at BlockPos{x=26, y=64, z=-249}
+[20:39:16] [Server thread/INFO] [ChronicleCaravans/]: [PARK] 1c2a1af9 park=4 state=LODGING at (26.5 64.6 -248.5) status, target BlockPos{x=24, y=64, z=-248} failed=false | goals: FootGoal nav done=true
+[20:39:16] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] the viewer flies over the merchant town (13 buildings, level 4)
+[20:39:16] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! 47.8,18.599999999999994,98.6
+[20:39:21] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] opening the town ledger for the viewer
+[20:39:21] [Server thread/INFO] [ChronicleCaravans/]: [SELFTEST] ok   the town ledger opens for the viewer
+[20:39:23] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Tester lost connection: Disconnected
+[20:39:23] [Server thread/INFO] [minecraft/MinecraftServer]: Tester left the game
+[20:39:25] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[20:39:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[20:39:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[20:39:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[20:39:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[20:39:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[20:39:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:39:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:39:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:39:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
