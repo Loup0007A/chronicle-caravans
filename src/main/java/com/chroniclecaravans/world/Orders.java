@@ -113,19 +113,29 @@ public final class Orders {
         return (int) Math.max(1, Math.round((24000 - t) / 1200.0));
     }
 
-    /** New orders for a new day (the same for every player: they come from the town and the date). */
+    /**
+     * New orders for a new day (the same for every player: they come from the town and the date). A town that grows
+     * during the day posts the orders of its new level at once.
+     */
     public static void refresh(ServerLevel level, Town t) {
         long day = day(level);
-        if (t.ordersDay == day) return;
-        t.ordersDay = day;
-        t.orders.clear();
+        if (t.ordersDay != day) {
+            t.ordersDay = day;
+            t.orders.clear();
+            CaravanData.get(level).setDirty();
+        }
         if (!CCConfig.TOWN_ORDERS.get() || t.level <= 0) return;
-        Region home = Region.at(level, t.pos);
-        RandomSource rnd = RandomSource.create(t.pos.asLong() * 6151L + day * 92821L);
-        List<Candidate> options = new ArrayList<>();
-        for (Candidate c : pool()) if (c.from != home) options.add(c);
         int n = Math.min(MAX, t.level);
-        for (int i = 0; i < n && !options.isEmpty(); i++) {
+        if (t.orders.size() >= n) return;
+        Region home = Region.at(level, t.pos);
+        RandomSource rnd = RandomSource.create(t.pos.asLong() * 6151L + day * 92821L + t.orders.size() * 7919L);
+        List<Candidate> options = new ArrayList<>();
+        for (Candidate c : pool()) {
+            boolean taken = false;
+            for (Order o : t.orders) if (o.item == c.item) taken = true;
+            if (c.from != home && !taken) options.add(c);
+        }
+        while (t.orders.size() < n && !options.isEmpty()) {
             Candidate c = options.remove(rnd.nextInt(options.size()));
             int stacks = 1 + (t.level >= 3 && rnd.nextBoolean() ? 1 : 0);
             int count = Math.min(64 * 2, c.count * stacks);

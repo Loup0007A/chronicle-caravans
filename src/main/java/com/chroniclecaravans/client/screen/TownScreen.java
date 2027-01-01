@@ -347,8 +347,13 @@ public class TownScreen extends CCScreen implements MenuAccess<TownMenu> {
             // The reward
             g.renderItem(new ItemStack(Items.EMERALD), lx + 198, y + 6);
             UiKit.text(g, font, "×" + reward, lx + 215, y + 11, UiKit.INK);
-            UiKit.text(g, font, Component.translatable("gui.chroniclecaravans.town.order_bonus", Orders.PROSPERITY), lx + 198, y + 27, UiKit.INK_SOFT);
-            if (in(mx, my, lx + 198, y + 4, 40, 20)) tip = List.of(Component.translatable("gui.chroniclecaravans.town.order_reward_tip", reward, Orders.PROSPERITY));
+            // What the town gains: a star and its prosperity (the tooltip says it in words)
+            UiKit.icon(g, UiKit.I_STAR, lx + 201, y + 27);
+            UiKit.text(g, font, "+" + Orders.PROSPERITY, lx + 214, y + 28, UiKit.INK_SOFT);
+            if (in(mx, my, lx + 198, y + 4, 44, 34)) {
+                tip = List.of(Component.translatable("gui.chroniclecaravans.town.order_reward_tip", reward, Orders.PROSPERITY),
+                        Component.translatable("gui.chroniclecaravans.town.order_bonus", Orders.PROSPERITY).withStyle(ChatFormatting.GOLD));
+            }
             if (done) {
                 UiKit.seal(g, font, lx + w - 36, y + 7, "✔");
                 UiKit.text(g, font, UiKit.fit(font, Component.translatable("gui.chroniclecaravans.town.order_by", menu.orderBy(k)).getString(), 110),
